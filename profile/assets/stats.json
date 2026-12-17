@@ -19,31 +19,36 @@
     {
       "name": "Java",
       "bytes": 5575625,
-      "percent": 60.0
+      "percent": 59.3,
+      "colour": "#338ced"
     },
     {
       "name": "TypeScript",
       "bytes": 2579592,
-      "percent": 27.7
+      "percent": 27.4,
+      "colour": "#e76624"
     },
     {
       "name": "Python",
       "bytes": 397398,
-      "percent": 4.3
-    },
-    {
-      "name": "CSS",
-      "bytes": 207793,
-      "percent": 2.2
+      "percent": 4.2,
+      "colour": "#00a888"
     },
     {
       "name": "JavaScript",
-      "bytes": 192869,
-      "percent": 2.1
+      "bytes": 259251,
+      "percent": 2.8,
+      "colour": "#d28e05"
+    },
+    {
+      "name": "CSS",
+      "bytes": 241618,
+      "percent": 2.6,
+      "colour": "#e24d8b"
     },
     {
       "name": "Other",
-      "bytes": 344809,
+      "bytes": 348557,
       "includes": [
         "Shell",
         "Jinja",
@@ -53,9 +58,10 @@
         "Kotlin",
         "PLpgSQL"
       ],
-      "percent": 3.7
+      "percent": 3.7,
+      "colour": "#5f7089"
     }
   ],
   "language_count": 12,
-  "without_code": 2
+  "without_code": 1
 }
