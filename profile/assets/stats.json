@@ -17,13 +17,13 @@
   "languages": [
     {
       "name": "Java",
-      "bytes": 5575625,
-      "percent": 59
+      "bytes": 5598991,
+      "percent": 59.1
     },
     {
       "name": "TypeScript",
       "bytes": 2579592,
-      "percent": 27.3
+      "percent": 27.2
     },
     {
       "name": "Python",
@@ -38,7 +38,7 @@
     {
       "name": "CSS",
       "bytes": 241618,
-      "percent": 2.6
+      "percent": 2.5
     },
     {
       "name": "Other",
