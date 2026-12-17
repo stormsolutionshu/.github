@@ -69,8 +69,6 @@ const ICONS = {
   automated: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/>',
   lasting: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
   external: '<path d="M7 17 17 7M9 7h8v8"/>',
-  agents: '<rect x="4" y="5" width="16" height="12" rx="2"/><path d="m8 9 2.5 2L8 13M13 13h3M9 21h6M12 17v4"/>',
-  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
   bolt: '<path d="M14 2 5 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor" stroke="none"/>',
 };
 
@@ -435,16 +433,6 @@ const PROJECTS = [
       ['blockstorm.hu', SITE.links.blockstorm],
       ['BlockStorm on GitHub', 'https://github.com/BlockStormHU'],
     ],
-  },
-  {
-    icon: 'agents',
-    name: 'Dispatch',
-    text: 'A platform for coding agents: each agent session runs isolated in its own sandbox, started and followed from the browser.',
-  },
-  {
-    icon: 'web',
-    name: 'StormSolutions Web',
-    text: 'Our landing page: a static, bilingual site that we build and host ourselves.',
   },
 ];
 
