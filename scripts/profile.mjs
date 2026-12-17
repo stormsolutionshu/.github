@@ -183,7 +183,7 @@ function collect() {
   const KINDS = [
     ['Minecraft plugins', (r) => r.startsWith('mc-') || r.startsWith('Storm')],
     ['Web apps', (r) => r.startsWith('web-')],
-    ['Panel extensions', (r) => r.startsWith('calagopus-')],
+    // No tile for the panel's extensions (calagopus-*): the profile names no specific tool outside "What we build with".
     ['Discord bots', (r) => r.startsWith('dc-')],
     ['Infrastructure', (r) => r.startsWith('infra-')],
   ];
@@ -314,24 +314,39 @@ const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12
  * Sources of the files: PaperMC/website (paper, folia, velocity), pelican-dev/panel (pelican), calagopus.com
  * (calagopus), reposilite.com (reposilite), netfilter.org (nftables, the emblem cropped from the netfilter
  * logo), RefineDev (carbon) and the projects' GitHub organization avatars (purpur, restic, zabbix).
+ *
+ * `color` comes from the project itself, never a stand-in of ours (checked on 2026-12-17):
+ * - Brand colours:
+ *   - every `logo` badge: Simple Icons' official hex for that slug (data/simple-icons.json of release 16.41.0);
+ *   - Pelican, Carbon (RefineDev), nftables and Zabbix: the colour of the logo file in profile/logos/;
+ *   - Paper, Folia, Velocity: PaperMC gives them no colours of their own (their logos are white), so all three
+ *     use the blue of the PaperMC logo (PaperMC/website src/assets/brand/logo.svg).
+ * - Site colours, for projects that publish no brand colour:
+ *   - Purpur: the purple end of the purpurmc.org background gradient (its logo is lost on the blue end);
+ *   - PacketEvents: the theme-color of packetevents.com;
+ *   - Reposilite: the purple accent of reposilite.com (Chakra purple 700);
+ *   - Calagopus: the filled primary of calagopus.com (Mantine blue 6, the light theme's);
+ *   - Restic: the sidebar of restic.net (hyde.css).
+ * The text and Simple Icons logo are white, or black where white text would fall below WCAG AA (4.5:1) on that
+ * colour; `writeBadges` checks it. The project's own logo files keep their colours.
  */
 const TECH = {
-  Java: { url: 'https://openjdk.org/', color: 'ED8B00', logo: 'openjdk' },
+  Java: { url: 'https://openjdk.org/', color: '000000', logo: 'openjdk' },
   TypeScript: { url: 'https://www.typescriptlang.org/', color: '3178C6', logo: 'typescript' },
   Rust: { url: 'https://www.rust-lang.org/', color: '000000', logo: 'rust' },
   Python: { url: 'https://www.python.org/', color: '3776AB', logo: 'python' },
-  Purpur: { url: 'https://purpurmc.org/', color: '2B2140', file: 'purpur.png' },
-  Folia: { url: 'https://papermc.io/software/folia', color: '3BA55D', file: 'folia.svg' },
-  Paper: { url: 'https://papermc.io/software/paper', color: '3E86C6', file: 'paper.svg' },
-  Carbon: { url: 'https://refinedev.xyz/', color: '24292F', file: 'carbon.png' },
-  Velocity: { url: 'https://papermc.io/software/velocity', color: '1BA2E6', file: 'velocity.svg' },
-  PacketEvents: { url: 'https://github.com/retrooper/packetevents', color: '24292F' },
+  Purpur: { url: 'https://purpurmc.org/', color: '392955', file: 'purpur.png' },
+  Folia: { url: 'https://papermc.io/software/folia', color: '428EDA', file: 'folia.svg' },
+  Paper: { url: 'https://papermc.io/software/paper', color: '428EDA', file: 'paper.svg' },
+  Carbon: { url: 'https://refinedev.xyz/', color: 'F14F64', file: 'carbon.png' },
+  Velocity: { url: 'https://papermc.io/software/velocity', color: '428EDA', file: 'velocity.svg' },
+  PacketEvents: { url: 'https://github.com/retrooper/packetevents', color: '18181B' },
   'Node.js': { url: 'https://nodejs.org/', color: '5FA04E', logo: 'nodedotjs' },
   Fastify: { url: 'https://fastify.dev/', color: '000000', logo: 'fastify' },
-  React: { url: 'https://react.dev/', color: '087EA4', logo: 'react' },
-  Angular: { url: 'https://angular.dev/', color: 'DD0031', logo: 'angular' },
-  Vite: { url: 'https://vite.dev/', color: '646CFF', logo: 'vite' },
-  Axum: { url: 'https://github.com/tokio-rs/axum', color: '24292F', logo: 'tokio' },
+  React: { url: 'https://react.dev/', color: '61DAFB', logo: 'react' },
+  Angular: { url: 'https://angular.dev/', color: '0F0F11', logo: 'angular' },
+  Vite: { url: 'https://vite.dev/', color: '9135FF', logo: 'vite' },
+  Axum: { url: 'https://github.com/tokio-rs/axum', color: '000000', logo: 'tokio' },
   WebRTC: { url: 'https://webrtc.org/', color: '333333', logo: 'webrtc' },
   'discord.js': { url: 'https://discord.js.org/', color: '5865F2', logo: 'discorddotjs' },
   MySQL: { url: 'https://www.mysql.com/', color: '4479A1', logo: 'mysql' },
@@ -340,21 +355,43 @@ const TECH = {
   SQLite: { url: 'https://sqlite.org/', color: '003B57', logo: 'sqlite' },
   Gradle: { url: 'https://gradle.org/', color: '02303A', logo: 'gradle' },
   Maven: { url: 'https://maven.apache.org/', color: 'C71A36', logo: 'apachemaven' },
-  Docker: { url: 'https://www.docker.com/', color: '2496ED', logo: 'docker' },
+  Docker: { url: 'https://www.docker.com/', color: '6172FF', logo: 'docker' },
   'GitHub Actions': { url: 'https://github.com/features/actions', color: '2088FF', logo: 'githubactions' },
-  Reposilite: { url: 'https://reposilite.com/', color: '24292F', file: 'reposilite.png' },
+  Reposilite: { url: 'https://reposilite.com/', color: '553C9A', file: 'reposilite.png' },
   Ansible: { url: 'https://www.ansible.com/', color: 'EE0000', logo: 'ansible' },
   Pelican: { url: 'https://pelican.dev/', color: '0E2132', file: 'pelican.svg' },
-  Calagopus: { url: 'https://calagopus.com/', color: '24292F', file: 'calagopus.svg' },
+  Calagopus: { url: 'https://calagopus.com/', color: '228BE6', file: 'calagopus.svg' },
   Nginx: { url: 'https://nginx.org/', color: '009639', logo: 'nginx' },
   WireGuard: { url: 'https://www.wireguard.com/', color: '88171A', logo: 'wireguard' },
-  nftables: { url: 'https://netfilter.org/projects/nftables/', color: '1D4A8C', file: 'nftables.png' },
-  Restic: { url: 'https://restic.net/', color: '24292F', file: 'restic.png' },
+  nftables: { url: 'https://netfilter.org/projects/nftables/', color: '204A87', file: 'nftables.png' },
+  Restic: { url: 'https://restic.net/', color: '202020', file: 'restic.png' },
   Zabbix: { url: 'https://www.zabbix.com/', color: 'D40000', file: 'zabbix.png' },
   Cloudflare: { url: 'https://www.cloudflare.com/', color: 'F38020', logo: 'cloudflare' },
   "Let's Encrypt": { url: 'https://letsencrypt.org/', color: '003A70', logo: 'letsencrypt' },
   Debian: { url: 'https://www.debian.org/', color: 'A81D33', logo: 'debian' },
 };
+
+/** WCAG 2.1 contrast ratio of two `RRGGBB` colours. */
+function contrast(a, b) {
+  const lum = (hex) => {
+    const [r, g, bl] = [0, 2, 4].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const AA = 4.5;
+
+/** White text on the badge where it passes WCAG AA, black otherwise; fails if neither does. */
+function badgeInk(name, color) {
+  if (contrast('FFFFFF', color) >= AA) return { svg: '#fff', logo: 'white' };
+  if (contrast('000000', color) >= AA) return { svg: '#000', logo: 'black' };
+  throw new Error(`badge for ${name}: neither white nor black text passes WCAG AA on #${color}`);
+}
 
 const badgeFile = (name) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.svg`;
 
@@ -363,11 +400,12 @@ async function writeBadges() {
   const dir = join(ASSETS, 'badges');
   mkdirSync(dir, { recursive: true });
   for (const [name, t] of Object.entries(TECH)) {
+    const ink = badgeInk(name, t.color);
     const label = encodeURIComponent(name.replace(/-/g, '--').replace(/_/g, '__'));
     const params = new URLSearchParams({ style: 'flat-square' });
     if (t.logo) {
       params.set('logo', t.logo);
-      params.set('logoColor', 'white');
+      params.set('logoColor', ink.logo);
     } else if (t.file) {
       const bytes = readFileSync(join(ROOT, 'profile', 'logos', t.file));
       const type = t.file.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
@@ -375,9 +413,14 @@ async function writeBadges() {
     }
     const url = `https://img.shields.io/badge/${label}-${t.color}?${params}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-    const svg = await res.text();
+    let svg = await res.text();
     if (!res.ok || !svg.startsWith('<svg') || /<script|<foreignObject/i.test(svg)) throw new Error(`badge for ${name}: HTTP ${res.status}`);
     if ((t.logo || t.file) && !svg.includes('<image')) throw new Error(`badge for ${name} came back without its logo`);
+    // shields.io has no text colour setting and picks its own: set ours on the one text group of the badge.
+    const textGroup = /<g fill="#[0-9a-f]{3,6}" text-anchor="middle"/g;
+    if ((svg.match(textGroup) ?? []).length !== 1) throw new Error(`badge for ${name}: unexpected SVG layout from shields.io`);
+    svg = svg.replace(textGroup, `<g fill="${ink.svg}" text-anchor="middle"`);
+    if (!svg.includes(`fill="#${t.color.toLowerCase()}"`)) throw new Error(`badge for ${name} came back without #${t.color}`);
     writeFileSync(join(dir, badgeFile(name)), svg);
   }
 }
@@ -396,14 +439,32 @@ const PROJECTS = [
   {
     icon: 'agents',
     name: 'Dispatch',
-    text: 'A platform for coding agents: each agent session runs in its own rootless container, started and followed from the browser.',
+    text: 'A platform for coding agents: each agent session runs isolated in its own sandbox, started and followed from the browser.',
   },
   {
     icon: 'web',
     name: 'StormSolutions Web',
-    text: 'Our landing page: a static, bilingual site served by a zero-dependency Node.js server in one locked-down container, with no browser JavaScript.',
+    text: 'Our landing page: a static, bilingual site that we build and host ourselves.',
   },
 ];
+
+/**
+ * The profile names specific tools only in "What we build with", so these landing-page texts lose theirs here
+ * (the site keeps its own wording). Fails when the site's text no longer contains the phrase, so a change there
+ * is noticed instead of slipping a tool name back in.
+ */
+const SERVICE_WORDING = {
+  operations: ['the Pelican panel that manages them', 'the panel that manages them'],
+  infrastructure: ['managed as code with Ansible,', 'managed as code,'],
+};
+
+function serviceText(key) {
+  const text = TEXT.services.items[key].text;
+  if (!SERVICE_WORDING[key]) return text;
+  const [from, to] = SERVICE_WORDING[key];
+  if (!text.includes(from)) throw new Error(`services.items.${key}.text no longer contains "${from}": update SERVICE_WORDING`);
+  return text.replace(from, to);
+}
 
 function readme(data) {
   const T = TEXT;
@@ -465,7 +526,7 @@ function readme(data) {
     '<table><tr>',
     ...services.map((key) => {
       const it = T.services.items[key];
-      return `<td valign="top" width="25%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><p>${esc(it.text)}</p></td>`;
+      return `<td valign="top" width="25%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><p>${esc(serviceText(key))}</p></td>`;
     }),
     '</tr></table>',
     '',
