@@ -199,20 +199,37 @@ const TILE =
   `<pattern id="tile" width="240" height="240" patternUnits="userSpaceOnUse"><g fill="none" stroke="${C.accent}" stroke-opacity="0.05" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">` +
   '<path d="M28 36h64l40 40h76M28 120h36l32 32v60M168 20v28M150 132h62M132 176l28 28h52"/><g stroke-opacity="0.08"><circle cx="24" cy="36" r="4"/><circle cx="212" cy="76" r="4"/><circle cx="24" cy="120" r="4"/><circle cx="96" cy="216" r="4"/><circle cx="168" cy="16" r="4"/><circle cx="168" cy="52" r="4"/><circle cx="146" cy="132" r="4"/><circle cx="216" cy="132" r="4"/><circle cx="129" cy="173" r="4"/><circle cx="216" cy="204" r="4"/></g></g></pattern>';
 
-/** Current pulses and the logo glow, as on the site; nothing moves for readers who ask for less motion. */
+/**
+ * The site's animations (site.css), as far as an image can have them: the hero comes in once (text rises,
+ * the chip powers on), the logo glows, current pulses run along the traces and the principles' current
+ * flows along its line. The site's scroll reveal becomes the same rise, staggered, when the image loads
+ * (an image gets no scroll position); hover effects are impossible in an image. Readers who ask for less
+ * motion get none of it, with nothing left hidden.
+ */
+const EASE = 'cubic-bezier(.2,.7,.2,1)';
+const STAGGER = 120;
 const MOTION = `<style>
+.rise{animation:rise 700ms ${EASE} backwards}
+.power{transform-box:fill-box;transform-origin:center;animation:power-on 980ms ${EASE} ${STAGGER}ms backwards}
+.glow{opacity:.55;animation:glow 3.2s ease-in-out infinite alternate}
 .pulse{fill:none;stroke:${C.accent};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70 2000;stroke-dashoffset:70;animation:current 5s steps(150) infinite}
 .pulse.d1{animation-delay:-1.65s}.pulse.d2{animation-delay:-3.3s}.pulse.slow{animation-duration:7s}
 .logo-pulses path{fill:none;stroke:${C.accent};stroke-width:10;stroke-linecap:round;stroke-dasharray:70 2000;stroke-dashoffset:70;animation:current 5s steps(150) infinite}
 .logo-pulses path:nth-child(2){animation-delay:-2.5s}.logo-pulses path:nth-child(3){animation-delay:-1.25s}.logo-pulses path:nth-child(4){animation-delay:-3.75s}
-.glow{animation:glow 3.2s ease-in-out infinite alternate}
-@keyframes current{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
+.flow{animation:flow 4.5s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes power-on{from{opacity:0;transform:scale(.94)}}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.pulse,.logo-pulses path{animation:none;stroke-dashoffset:70}.glow{animation:none}}
+@keyframes current{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
+@keyframes flow{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
+@media (prefers-reduced-motion:reduce){.rise,.power,.glow,.pulse,.logo-pulses path,.flow{animation:none}.flow{opacity:0}}
 </style>`;
 
+/** Wraps markup in a group that rises into place, `step` staggers after the first. */
+const rise = (markup, step = 0) => `<g class="rise" style="animation-delay:${step * STAGGER}ms">${markup}</g>`;
+
 /** Wraps a section into one SVG document with a title and description for screen readers. */
-function svgDoc(height, title, desc, body, { motion = false } = {}) {
+function svgDoc(height, title, desc, body, { motion = true } = {}) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${n(height)}" viewBox="0 0 ${WIDTH} ${n(height)}" role="img" aria-labelledby="t d">\n` +
     `<title id="t">${esc(title)}</title>\n<desc id="d">${esc(desc)}</desc>\n` +
@@ -232,10 +249,10 @@ function board(height, inner = '') {
 /** Section heading as on the site: title, muted intro. Returns [markup, y below]. */
 function heading(title, intro, y = 64) {
   let out = `<text x="48" y="${y}" font-family="${SANS}" font-size="30" font-weight="750" letter-spacing="-0.3" fill="${C.text}">${esc(title)}</text>`;
-  if (!intro) return [out, y + 30];
+  if (!intro) return [rise(out), y + 30];
   const [t] = textBlock([intro], { x: 48, y: y + 34, size: 16 });
   out += t;
-  return [out, y + 60];
+  return [rise(out), y + 60];
 }
 
 // ------------------------------------------------------------------ data
@@ -325,8 +342,11 @@ function hero() {
 
   const body =
     `<defs><clipPath id="board"><path d="${chamfer(1, 1, WIDTH - 2, H - 2, 20)}"/></clipPath>${halo}</defs>` +
-    board(H) + circuit + `<circle class="glow" cx="735" cy="${H / 2}" r="190" fill="url(#halo)"/>` + logo + brand + title + lead;
-  return svgDoc(H, 'StormSolutions: we design it, build it and keep it running.', h.lead, body, { motion: true });
+    board(H) +
+    `<g class="power">${circuit}<circle class="glow" cx="735" cy="${H / 2}" r="190" fill="url(#halo)"/>${logo}</g>` +
+    rise(brand + title) +
+    rise(lead, 1);
+  return svgDoc(H, 'StormSolutions: we design it, build it and keep it running.', h.lead, body);
 }
 
 function services() {
@@ -349,12 +369,13 @@ function services() {
   let cards = '';
   items.forEach(([icon], i) => {
     const x = 48 + i * (w + gap);
-    cards += chip(x, y, w, h);
-    cards += miniChip(x + 20 + 22 + 6, y + 30 + 22, icon);
-    cards += `<text x="${n(x + w - 26)}" y="${n(y + 34)}" text-anchor="end" font-family="${MONO}" font-size="12" letter-spacing="1.6" fill="${C.trace}">0${i + 1}</text>`;
+    let card = chip(x, y, w, h);
+    card += miniChip(x + 20 + 22 + 6, y + 30 + 22, icon);
+    card += `<text x="${n(x + w - 26)}" y="${n(y + 34)}" text-anchor="end" font-family="${MONO}" font-size="12" letter-spacing="1.6" fill="${C.trace}">0${i + 1}</text>`;
     const [t, th] = textBlock(titles[i], { x: x + 20, y: y + 112, size: 16, lineHeight: 1.3, fill: C.text, weight: 650 });
     const [b] = textBlock(bodies[i], { x: x + 20, y: y + 112 + th + 6, size: 14, lineHeight: 1.55 });
-    cards += t + b;
+    card += t + b;
+    cards += rise(card, i + 1);
   });
   const H = y + h + 48;
   const desc = items.map(([, it]) => `${it.title}: ${it.text}`).join(' ');
@@ -370,6 +391,7 @@ function technologies() {
   const right = WIDTH - 48;
   let y = top + 24;
   let rows = `<path d="M48 ${y}H${right}" stroke="${C.border}"/>`;
+  let row = 0;
   for (const group of SITE.technologies) {
     const label = t.groups[group.id].toUpperCase();
     let x = 48 + labelW;
@@ -387,10 +409,8 @@ function technologies() {
     }
     const rowH = rowY + tagH + 14 - y;
     const [labelText] = textBlock(wrapMono(label, labelW - 20, 12, 1.5), { x: 48, y: y + 32, size: 12, lineHeight: 1.35, family: MONO });
-    rows += labelText.replace('<text ', '<text letter-spacing="1.5" ');
-    rows += tags;
     y += rowH;
-    rows += `<path d="M48 ${n(y)}H${right}" stroke="${C.border}"/>`;
+    rows += rise(labelText.replace('<text ', '<text letter-spacing="1.5" ') + tags + `<path d="M48 ${n(y)}H${right}" stroke="${C.border}"/>`, ++row);
   }
   const H = y + 48;
   const desc = SITE.technologies.map((g) => `${t.groups[g.id]}: ${g.items.join(', ')}.`).join(' ');
@@ -408,21 +428,26 @@ function approach() {
   const colW = (WIDTH - 96) / 3;
   const cy = top + 60;
   const centres = items.map((_, i) => 48 + colW * i + colW / 2);
-  // The trace that links the three chips, with a pulse running along it.
-  const line = `M${n(centres[0] + 30)} ${cy}H${n(centres[2] - 30)}`;
-  let out = `<path d="${line}" stroke="${C.traceDim}" stroke-width="2"/><path class="pulse" d="${line}" pathLength="1000" stroke-width="2.5"/>`;
+  // The trace that links the three chips and the current flowing along it (.principles::after): a bright
+  // segment 18% of the trace long, moved from its start to its end and faded in and out.
+  const x0 = centres[0] + 30;
+  const len = centres[2] - 30 - x0;
+  const seg = len * 0.18;
+  let out =
+    `<linearGradient id="current"><stop offset="0" stop-color="${C.accent}" stop-opacity="0"/><stop offset=".5" stop-color="${C.accent}"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></linearGradient>` +
+    `<path d="M${n(x0)} ${cy}H${n(x0 + len)}" stroke="${C.traceDim}" stroke-width="2"/>` +
+    `<rect class="flow" style="--d:${n(len - seg)}px" x="${n(x0)}" y="${cy - 1.5}" width="${n(seg)}" height="3" fill="url(#current)"/>`;
   let maxH = 0;
   items.forEach(([icon, it], i) => {
     const cx = centres[i];
-    out += miniChip(cx, cy, icon);
     const [title] = textBlock([it.title], { x: cx, y: cy + 62, size: 16, fill: C.text, weight: 650, anchor: 'middle' });
     const [text, th] = textBlock(wrap(it.text, colW - 40, 14), { x: cx, y: cy + 88, size: 14, anchor: 'middle' });
-    out += title + text;
+    out += rise(miniChip(cx, cy, icon) + title + text, i + 1);
     maxH = Math.max(maxH, 88 + th);
   });
   const H = cy + maxH + 40;
   const desc = items.map(([, it]) => `${it.title}: ${it.text}`).join(' ');
-  return svgDoc(H, a.title, desc, board(H, head + out), { motion: true });
+  return svgDoc(H, a.title, desc, board(H, head + out));
 }
 
 function projects() {
@@ -439,11 +464,14 @@ function projects() {
   cards.forEach(([icon, name, text], i) => {
     const lines = wrap(text, w - 140, 15);
     const h = Math.max(112, 52 + lines.length * 23 + 18);
-    out += chip(48, y, w, h);
-    out += miniChip(48 + 56, y + h / 2, icon, { accent: i === 0 });
-    out += `<text x="${48 + 104}" y="${n(y + 44)}" font-family="${SANS}" font-size="19" font-weight="700" fill="${C.text}">${esc(name)}</text>`;
     const [b] = textBlock(lines, { x: 48 + 104, y: y + 70, size: 15 });
-    out += b;
+    out += rise(
+      chip(48, y, w, h) +
+        miniChip(48 + 56, y + h / 2, icon, { accent: i === 0 }) +
+        `<text x="${48 + 104}" y="${n(y + 44)}" font-family="${SANS}" font-size="19" font-weight="700" fill="${C.text}">${esc(name)}</text>` +
+        b,
+      i + 1,
+    );
     y += h + 16;
   });
   const H = y + 32;
@@ -461,15 +489,18 @@ function stats(data) {
   let out = '';
   tiles.forEach(([label, value], i) => {
     const x = 48 + i * (tw + gap);
-    out += chip(x, ty, tw, 104, { cut: 12 });
-    out += `<text x="${n(x + 18)}" y="${n(ty + 48)}" font-family="${SANS}" font-size="32" font-weight="750" fill="${C.text}">${value}</text>`;
     const [labelText] = textBlock(wrapMono(label.toUpperCase(), tw - 30, 11.5, 1.1), { x: x + 16, y: ty + 70, size: 11.5, lineHeight: 1.35, fill: C.trace, family: MONO });
-    out += labelText.replace('<text ', '<text letter-spacing="1.1" ');
+    out += rise(
+      chip(x, ty, tw, 104, { cut: 12 }) +
+        `<text x="${n(x + 18)}" y="${n(ty + 48)}" font-family="${SANS}" font-size="32" font-weight="750" fill="${C.text}">${value}</text>` +
+        labelText.replace('<text ', '<text letter-spacing="1.1" '),
+      i + 1,
+    );
   });
 
   // Language share: a 100% stacked bar with 2px surface gaps, rounded only at the two ends.
   const by = ty + 104 + 52;
-  out += `<text x="48" y="${by - 14}" font-family="${MONO}" font-size="12" letter-spacing="1.5" fill="${C.muted}">FIRST-PARTY CODE BY LANGUAGE</text>`;
+  let share = `<text x="48" y="${by - 14}" font-family="${MONO}" font-size="12" letter-spacing="1.5" fill="${C.muted}">FIRST-PARTY CODE BY LANGUAGE</text>`;
   const bw = WIDTH - 96;
   const total = data.languages.reduce((a, s) => a + s.bytes, 0);
   let x = 48;
@@ -480,19 +511,19 @@ function stats(data) {
     segs += `<rect x="${n(x)}" y="${by}" width="${n(Math.max(w - 2, 1))}" height="12" fill="${s.colour}"/>`;
     x += w;
   });
-  out += `<clipPath id="bar"><rect x="48" y="${by}" width="${bw}" height="12" rx="4"/></clipPath><g clip-path="url(#bar)">${segs}</g>`;
+  share += `<clipPath id="bar"><rect x="48" y="${by}" width="${bw}" height="12" rx="4"/></clipPath><g clip-path="url(#bar)">${segs}</g>`;
   let lx = 48;
   const ly = by + 42;
   for (const s of data.languages) {
     const label = `${s.name} ${s.percent.toFixed(1)}%`;
-    out += `<rect x="${n(lx)}" y="${ly - 10}" width="10" height="10" rx="2" fill="${s.colour}"/>`;
-    out += `<text x="${n(lx + 16)}" y="${ly}" font-family="${SANS}" font-size="14" fill="${C.text}">${esc(s.name)} <tspan fill="${C.muted}">${s.percent.toFixed(1)}%</tspan></text>`;
+    share += `<rect x="${n(lx)}" y="${ly - 10}" width="10" height="10" rx="2" fill="${s.colour}"/>`;
+    share += `<text x="${n(lx + 16)}" y="${ly}" font-family="${SANS}" font-size="14" fill="${C.text}">${esc(s.name)} <tspan fill="${C.muted}">${s.percent.toFixed(1)}%</tspan></text>`;
     lx += 16 + textWidth(label, 14) + 26;
   }
   let note = `Language bytes from GitHub across ${data.projects - data.without_code} first-party repositories, forks and archives excluded`;
   if (data.without_code) note += ` (${data.without_code} more ${data.without_code === 1 ? 'has' : 'have'} no language data yet)`;
   const [noteText, noteH] = textBlock(wrap(`${note}.`, WIDTH - 120, 12.5), { x: 48, y: ly + 36, size: 12.5, lineHeight: 1.5 });
-  out += noteText;
+  out += rise(share + noteText, tiles.length + 1);
   const H = ly + 36 + noteH + 28;
   const shares = data.languages.map((s) => `${s.name} ${s.percent.toFixed(1)}%`).join(', ');
   const tilesText = tiles.map(([k, v]) => `${v} ${k.startsWith('Minecraft') ? k : k.toLowerCase()}`).join(', ');
