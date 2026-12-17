@@ -1,7 +1,7 @@
 # Security Policy
 
 This policy covers every repository in the stormsolutionshu organization and the services the StormSolutions team
-runs. BlockStorm's repositories have their own policy in [BlockStormHU/.github](https://github.com/BlockStormHU/.github).
+runs. BlockStorm's repositories have their own policy in [blockstormhu/.github](https://github.com/blockstormhu/.github).
 
 ## Reporting a vulnerability
 

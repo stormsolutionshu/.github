@@ -7,66 +7,46 @@
  * (selectable, with real links) and the site's look and motion live in images without words: the hero
  * chip with its circuit, small chips with pins for icons, traces with flowing current between sections
  * and the language bar. The one exception is the technology card (tech-light.svg, tech-dark.svg), which
- * shows the badges in one image like the BlockStorm profile; its alt text names every technology. The logo comes from the landing page's own code (src/logo.mjs, saved by --logo), the text from its
- * translations and technologies; the colours, traces and icons below are copied from its site.css and
- * page.mjs: keep them in step when the site changes.
+ * shows the badges in one image like the BlockStorm profile; its alt text names every technology. The colours,
+ * traces and icons below are copied from the landing page's site.css and page.mjs: keep them in step when the
+ * site changes.
  *
- * The numbers are read with the GitHub CLI (`gh`, signed in with read access to the private
- * repositories) and count first-party code only: forks, archived repositories and the `.github` and
- * `.github-private` profile repositories are left out. Never edit the README or the images by hand.
- * .github/workflows/profile.yml runs this every day and commits what changed (see AGENTS.md).
+ * The output is deterministic: the README and every image are drawn only from stats.json (the snapshot, which
+ * holds only what the page shows), profile/content.json (every text that is not data), TECH (scripts/tech.mjs),
+ * the committed badges and the committed hero logo. The snapshot date changes only when a shown value changes, so
+ * a run without a visible change writes the same bytes and commits nothing.
  *
- *   node scripts/profile.mjs [--web <path to StormSolutions-Web>] [--badges] [--logo]
- *   --web     default: ../../Webs/StormSolutions-Web from this repository, as in ~/Projects/StormSolutions
+ * The numbers are read with the GitHub CLI (`gh`, signed in with read access to the private repositories) and
+ * count first-party code only: forks, archived repositories and the `.github` and `.github-private` profile
+ * repositories are left out. Never edit the README or the images by hand. .github/workflows/profile.yml runs this
+ * every day and commits what changed (see AGENTS.md).
+ *
+ *   node scripts/profile.mjs [--badges] [--logo [--web <path>]]
  *   --badges  redraw the badges with shields.io (after changing TECH); otherwise the committed ones are used
- *   --logo    redraw the hero logo with the landing page's src/logo.mjs; otherwise the committed copy is used
+ *   --logo    redraw the hero logo (profile/logos/stormsolutions-hero.svg) with the landing page's src/logo.mjs;
+ *             by hand only, never in CI. Every other run uses the committed copy.
+ *   --web     where the landing page is checked out, for --logo; default ../../Webs/StormSolutions-Web from here
  *
  * In CI each organization is read with its own token, PROFILE_TOKEN_<ORG> (e.g. PROFILE_TOKEN_BLOCKSTORMHU);
- * without one, gh uses its signed-in account. Nothing is published if an output contains the name or the
+ * without one, gh uses its signed-in account. Nothing is written if an output contains the name or the
  * description of a private repository, and no message ever names one: CI logs of this repository are public.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ORGS, ghJson, listRepos, secretRepos } from './github.mjs';
 import { findLeaks } from './leaks.mjs';
+import { allTech, badgeFile, detect, writeBadges } from './tech.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ASSETS = join(ROOT, 'profile', 'assets');
-const README = join(ROOT, 'profile', 'README.md');
+const PROFILE = join(ROOT, 'profile');
+const BADGES = join(PROFILE, 'assets', 'badges');
+const LOGOS = join(PROFILE, 'logos');
+/** The logo in the hero, drawn by the landing page's own code (src/logo.mjs) when run with --logo. */
+const HERO_LOGO = join(LOGOS, 'stormsolutions-hero.svg');
 const TOP_LANGUAGES = 5;
 const WIDTH = 960;
-
-const BADGES = process.argv.includes('--badges');
-const webArg = process.argv.indexOf('--web');
-if (webArg > 0 && !process.argv[webArg + 1]) throw new Error('--web needs the path of the landing page');
-const WEB = resolve(webArg > 0 ? process.argv[webArg + 1] : join(ROOT, '..', '..', 'Webs', 'StormSolutions-Web'));
-/**
- * The landing page's data, read as JSON only: no code from the landing page runs here, because in CI this
- * runs next to the App keys. Errors say which file, never its content.
- */
-function landingJson(...path) {
-  try {
-    return JSON.parse(readFileSync(join(WEB, ...path), 'utf8'));
-  } catch {
-    throw new Error(`could not read ${path.join('/')} of the landing page`);
-  }
-}
-const SITE = landingJson('src', 'site.config.json');
-const TEXT = landingJson('src', 'i18n', 'en.json');
-
-/**
- * The logo in the hero, drawn by the landing page's own code (src/logo.mjs). That code runs only with --logo,
- * by hand; every other run, CI's too, uses the committed copy.
- */
-const HERO_LOGO = join(ROOT, 'profile', 'logos', 'stormsolutions-hero.svg');
-if (process.argv.includes('--logo')) {
-  const { logoSvg } = await import(pathToFileURL(join(WEB, 'src', 'logo.mjs')).href);
-  writeFileSync(HERO_LOGO, `${logoSvg({ id: 'hero-logo', animated: true })}\n`);
-}
-if (!existsSync(HERO_LOGO)) throw new Error('there is no hero logo: run with --logo');
-const heroLogo = readFileSync(HERO_LOGO, 'utf8').trim();
 
 // ------------------------------------------------------------------ design tokens (site.css)
 
@@ -191,61 +171,6 @@ const MOTION = `<style>
 @media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame,.rise{animation:none}.flow,.glow-frame{opacity:0}}
 </style>`;
 
-// ------------------------------------------------------------------ data
-
-function collect() {
-  const firstParty = [];
-  const forks = [];
-  const secret = [];
-  for (const org of ORGS) {
-    const repos = listRepos(org);
-    secret.push(...secretRepos(repos));
-    for (const repo of repos) {
-      // .github and .github-private hold organization profiles, not projects.
-      if (repo.isArchived || repo.name === '.github' || repo.name === '.github-private') continue;
-      if (repo.isFork) {
-        if (repo.visibility === 'PUBLIC') forks.push(`${org}/${repo.name}`);
-        continue;
-      }
-      firstParty.push([org, repo.name]);
-    }
-  }
-  const KINDS = [
-    ['Minecraft plugins', (r) => r.startsWith('mc-') || r.startsWith('Storm')],
-    ['Web apps', (r) => r.startsWith('web-')],
-    // No tile for the panel's extensions (calagopus-*): the profile names no specific tool outside "What we build with".
-    ['Discord bots', (r) => r.startsWith('dc-')],
-    ['Infrastructure', (r) => r.startsWith('infra-')],
-  ];
-  const kinds = Object.fromEntries(KINDS.map(([label]) => [label, 0]));
-  const languages = new Map();
-  let withoutCode = 0;
-  for (const [org, name] of firstParty) {
-    const kind = KINDS.find(([, match]) => match(name));
-    if (kind) kinds[kind[0]] += 1;
-    const repoLanguages = ghJson(org, 'api', `repos/${org}/${name}/languages`);
-    if (Object.keys(repoLanguages).length === 0) withoutCode += 1;
-    for (const [language, size] of Object.entries(repoLanguages)) languages.set(language, (languages.get(language) ?? 0) + size);
-  }
-  const total = [...languages.values()].reduce((a, b) => a + b, 0);
-  const ranked = [...languages.entries()].sort((a, b) => b[1] - a[1]);
-  const shares = ranked.slice(0, TOP_LANGUAGES).map(([name, bytes]) => ({ name, bytes }));
-  const rest = ranked.slice(TOP_LANGUAGES);
-  if (rest.length) shares.push({ name: 'Other', bytes: rest.reduce((a, [, b]) => a + b, 0), includes: rest.map(([name]) => name) });
-  for (const share of shares) share.percent = Math.round((1000 * share.bytes) / total) / 10;
-  const stats = {
-    date: new Date().toISOString().slice(0, 10),
-    projects: firstParty.length,
-    kinds,
-    forks: forks.sort(),
-    languages: shares,
-    language_count: languages.size,
-    // Only the count: the names of private repositories stay out of this public repository.
-    without_code: withoutCode,
-  };
-  return { stats, secret };
-}
-
 // ------------------------------------------------------------------ art (images with no words)
 
 /** Wraps wordless art into an SVG document; decorative art gets no role. */
@@ -255,7 +180,7 @@ function art(width, height, body, label) {
 }
 
 /** The hero: the chip with its circuit on the navy board, powering on, glowing, with current pulses. */
-function heroArt() {
+function heroArt(heroLogo) {
   const H = 260;
   const L = 180;
   const cx = WIDTH / 2;
@@ -318,21 +243,24 @@ function dividerArt() {
   return art(WIDTH, H, body);
 }
 
-/** The language share: a 100% stacked bar whose segments grow in, one after another. */
-function languagesArt(data) {
+
+/**
+ * The language share: a 100% stacked bar whose segments grow in, one after another. Drawn from the rounded
+ * shares, normalised by their sum (rounded shares need not add up to exactly 100).
+ */
+function languagesArt(languages) {
   const H = 14;
-  const total = data.languages.reduce((a, s) => a + s.bytes, 0);
+  const total = languages.reduce((a, s) => a + s.percent, 0);
   let x = 0;
   let segs = '';
-  data.languages.forEach((s, i) => {
-    const w = (WIDTH * s.bytes) / total;
+  languages.forEach((s, i) => {
+    const w = (WIDTH * s.percent) / total;
     segs += `<rect class="grow" style="animation-delay:${i * STAGGER}ms" x="${n(x)}" y="1" width="${n(Math.max(w - 2, 1))}" height="12" fill="${s.colour}"/>`;
     x += w;
   });
-  const shares = data.languages.map((s) => `${s.name} ${s.percent.toFixed(1)}%`).join(', ');
+  const shares = languages.map((s) => `${s.name} ${s.percent.toFixed(1)}%`).join(', ');
   return art(WIDTH, H, `<clipPath id="bar"><rect x="0" y="1" width="${WIDTH}" height="12" rx="4"/></clipPath><g clip-path="url(#bar)">${segs}</g>`, `First-party code by language: ${shares}`);
 }
-
 /**
  * An empty, invisible image as wide as the page art. GitHub sizes README tables to their content, so a table of
  * short tiles stays narrow; one of these sized in % in each tile makes the table fill the page, and it still
@@ -344,136 +272,10 @@ const spacerArt = () => `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}
 
 const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2.5" fill="${colour}"/></svg>\n`;
 
-// ------------------------------------------------------------------ README (real text)
-
-/**
- * Every technology as its official name and logo on a badge, shown on the technology card (techArt).
- * `logo` is a Simple Icons slug; `file` is the project's own logo in profile/logos/, where
- * Simple Icons has none or has another project under that name (its "pelican" is the static site generator).
- * Axum has no logo of its own and shows Tokio's, the project it belongs to; PacketEvents has none at all.
- * Sources of the files: PaperMC/website (paper, folia, velocity), pelican-dev/panel (pelican), calagopus.com
- * (calagopus), reposilite.com (reposilite), netfilter.org (nftables, the emblem cropped from the netfilter
- * logo), RefineDev (carbon) and the projects' GitHub organization avatars (purpur, restic, zabbix).
- *
- * `color` comes from the project itself, never a stand-in of ours (checked on 2026-12-17):
- * - Brand colours:
- *   - every `logo` badge: Simple Icons' official hex for that slug (data/simple-icons.json of release 16.41.0);
- *   - Pelican, Carbon (RefineDev), nftables and Zabbix: the colour of the logo file in profile/logos/;
- *   - Paper, Folia, Velocity: PaperMC gives them no colours of their own (their logos are white), so all three
- *     use the blue of the PaperMC logo (PaperMC/website src/assets/brand/logo.svg).
- * - Site colours, for projects that publish no brand colour:
- *   - Purpur: the purple end of the purpurmc.org background gradient (its logo is lost on the blue end);
- *   - PacketEvents: the theme-color of packetevents.com;
- *   - Reposilite: the purple accent of reposilite.com (Chakra purple 700);
- *   - Calagopus: the filled primary of calagopus.com (Mantine blue 6, the light theme's);
- *   - Restic: the sidebar of restic.net (hyde.css).
- * The text and Simple Icons logo are white, or black where white text would fall below WCAG AA (4.5:1) on that
- * colour; `writeBadges` checks it. The project's own logo files keep their colours.
- */
-const TECH = {
-  Java: { color: '000000', logo: 'openjdk' },
-  TypeScript: { color: '3178C6', logo: 'typescript' },
-  Rust: { color: '000000', logo: 'rust' },
-  Python: { color: '3776AB', logo: 'python' },
-  Purpur: { color: '392955', file: 'purpur.png' },
-  Folia: { color: '428EDA', file: 'folia.svg' },
-  Paper: { color: '428EDA', file: 'paper.svg' },
-  Carbon: { color: 'F14F64', file: 'carbon.png' },
-  Velocity: { color: '428EDA', file: 'velocity.svg' },
-  PacketEvents: { color: '18181B' },
-  'Node.js': { color: '5FA04E', logo: 'nodedotjs' },
-  Fastify: { color: '000000', logo: 'fastify' },
-  React: { color: '61DAFB', logo: 'react' },
-  Angular: { color: '0F0F11', logo: 'angular' },
-  Vite: { color: '9135FF', logo: 'vite' },
-  Axum: { color: '000000', logo: 'tokio' },
-  WebRTC: { color: '333333', logo: 'webrtc' },
-  'discord.js': { color: '5865F2', logo: 'discorddotjs' },
-  MySQL: { color: '4479A1', logo: 'mysql' },
-  MariaDB: { color: '003545', logo: 'mariadb' },
-  Redis: { color: 'FF4438', logo: 'redis' },
-  SQLite: { color: '003B57', logo: 'sqlite' },
-  Gradle: { color: '02303A', logo: 'gradle' },
-  Maven: { color: 'C71A36', logo: 'apachemaven' },
-  Docker: { color: '6172FF', logo: 'docker' },
-  'GitHub Actions': { color: '2088FF', logo: 'githubactions' },
-  Reposilite: { color: '553C9A', file: 'reposilite.png' },
-  Ansible: { color: 'EE0000', logo: 'ansible' },
-  Pelican: { color: '0E2132', file: 'pelican.svg' },
-  Calagopus: { color: '228BE6', file: 'calagopus.svg' },
-  Nginx: { color: '009639', logo: 'nginx' },
-  WireGuard: { color: '88171A', logo: 'wireguard' },
-  nftables: { color: '204A87', file: 'nftables.png' },
-  Restic: { color: '202020', file: 'restic.png' },
-  Zabbix: { color: 'D40000', file: 'zabbix.png' },
-  Cloudflare: { color: 'F38020', logo: 'cloudflare' },
-  "Let's Encrypt": { color: '003A70', logo: 'letsencrypt' },
-  Debian: { color: 'A81D33', logo: 'debian' },
-};
-
-/** WCAG 2.1 contrast ratio of two `RRGGBB` colours. */
-function contrast(a, b) {
-  const lum = (hex) => {
-    const [r, g, bl] = [0, 2, 4].map((i) => {
-      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-const AA = 4.5;
-
-/** White text on the badge where it passes WCAG AA, black otherwise; fails if neither does. */
-function badgeInk(name, color) {
-  if (contrast('FFFFFF', color) >= AA) return { svg: '#fff', logo: 'white' };
-  if (contrast('000000', color) >= AA) return { svg: '#000', logo: 'black' };
-  throw new Error(`badge for ${name}: neither white nor black text passes WCAG AA on #${color}`);
-}
-
-const badgeFile = (name) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.svg`;
-
-/** Draws each technology's badge with shields.io and keeps it in the repository, so the page needs no service. */
-async function writeBadges(dir) {
-  mkdirSync(dir, { recursive: true });
-  for (const [name, t] of Object.entries(TECH)) {
-    const ink = badgeInk(name, t.color);
-    const label = encodeURIComponent(name.replace(/-/g, '--').replace(/_/g, '__'));
-    const params = new URLSearchParams({ style: 'flat-square' });
-    if (t.logo) {
-      params.set('logo', t.logo);
-      params.set('logoColor', ink.logo);
-    } else if (t.file) {
-      const bytes = readFileSync(join(ROOT, 'profile', 'logos', t.file));
-      const type = t.file.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
-      params.set('logo', `data:${type};base64,${bytes.toString('base64')}`);
-    }
-    const url = `https://img.shields.io/badge/${label}-${t.color}?${params}`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-    let svg = await res.text();
-    if (!res.ok || !svg.startsWith('<svg') || /<script|<foreignObject/i.test(svg)) throw new Error(`badge for ${name}: HTTP ${res.status}`);
-    if ((t.logo || t.file) && !svg.includes('<image')) throw new Error(`badge for ${name} came back without its logo`);
-    // shields.io has no text colour setting and picks its own: set ours on the one text group of the badge.
-    const textGroup = /<g fill="#[0-9a-f]{3,6}" text-anchor="middle"/g;
-    if ((svg.match(textGroup) ?? []).length !== 1) throw new Error(`badge for ${name}: unexpected SVG layout from shields.io`);
-    svg = svg.replace(textGroup, `<g fill="${ink.svg}" text-anchor="middle"`);
-    if (!svg.includes(`fill="#${t.color.toLowerCase()}"`)) throw new Error(`badge for ${name} came back without #${t.color}`);
-    writeFileSync(join(dir, badgeFile(name)), svg);
-  }
-}
-
 const FONT = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-/** The technologies by group, as named in the README: [group label, technology names]. */
-const techGroups = () => SITE.technologies.map((g) => [TEXT.technologies.groups[g.id], g.items]);
-
-/** The README's description of the technology card: every technology, by group. */
-const techLabel = () =>
-  `The technologies we use, by category: ${techGroups()
-    .map(([label, items]) => `${label}: ${items.join(', ')}`)
-    .join('; ')}.`;
+/** The README's description of the technology card: every detected technology, by category. */
+const techLabel = (tech) => `The technologies we use, by category: ${tech.map(({ category, items }) => `${category}: ${items.join(', ')}`).join('; ')}.`;
 
 /**
  * GitHub's own colours for README text and tables (Primer's fgColor-default, borderColor-default and
@@ -490,9 +292,9 @@ const GH = {
  * It is drawn as a GitHub table (transparent, bordered, every second row striped, the group label in bold
  * capitals) in GitHub's colours for `theme`, so it blends in with the profile's other tables; the README
  * shows the light or dark card to match the reader's theme. The rows rise in one after another. The badges
- * are the committed files, embedded, so the card loads nothing. Run after writeBadges().
+ * are the committed files, embedded, so the card loads nothing.
  */
-function techArt(theme) {
+function techArt(tech, theme) {
   const c = GH[theme];
   const PAD = 14;
   const LABEL_W = 230;
@@ -504,12 +306,12 @@ function techArt(theme) {
   const right = WIDTH - PAD;
   const badgesX = LABEL_W + PAD;
   let y = 0.5;
-  const rows = techGroups().map(([label, items], i) => {
+  const rows = tech.map(({ category: label, items }, i) => {
     let x = badgesX;
     let line = y + CELL_Y;
     let images = '';
     for (const item of items) {
-      const svg = readFileSync(join(ASSETS, 'badges', badgeFile(item)), 'utf8');
+      const svg = readFileSync(join(BADGES, badgeFile(item)), 'utf8');
       const w = Number(/^<svg[^>]*?\swidth="([0-9.]+)"/.exec(svg)?.[1]) * SCALE;
       if (!w) throw new Error(`badge for ${item} has no width`);
       if (x + w > right && x > badgesX) {
@@ -535,75 +337,232 @@ function techArt(theme) {
     `<rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${n(H - 1)}"/>` +
     `<path d="M${LABEL_W + 0.5} 0.5V${n(H - 0.5)}${rows.slice(1).map((r) => `M0.5 ${n(r.top)}H${WIDTH - 0.5}`).join('')}"/></g>`;
   const body = `<g font-family="${FONT}">${rows.map((r) => r.row).join('')}</g>${lines}`;
-  return art(WIDTH, H, body, techLabel());
+  return art(WIDTH, H, body, techLabel(tech));
 }
 
-const PROJECTS = [
-  {
-    icon: 'bolt',
-    name: 'BlockStorm',
-    url: SITE.links.blockstorm,
-    text: TEXT.projects.blockstorm.text,
-    links: [
-      ['blockstorm.hu', SITE.links.blockstorm],
-      ['BlockStorm on GitHub', 'https://github.com/BlockStormHU'],
-    ],
-  },
-];
+
+// ------------------------------------------------------------------ data
 
 /**
- * The profile names specific tools only in "What we build with", so these landing-page texts lose theirs here
- * (the site keeps its own wording). Fails when the site's text no longer contains the phrase, so a change there
- * is noticed instead of slipping a tool name back in.
+ * The kinds of project, from the repository name. Labels stay generic: no panel, no product (the panel's extensions
+ * get no kind of their own for that reason).
  */
-const SERVICE_WORDING = {
-  operations: ['the Pelican panel that manages them', 'the panel that manages them'],
-  infrastructure: ['managed as code with Ansible,', 'managed as code,'],
-};
+const KINDS = [
+  ['Minecraft plugins', (r) => r.startsWith('mc-') || r.startsWith('Storm')],
+  ['Web apps', (r) => r.startsWith('web-')],
+  ['Bots', (r) => r.startsWith('dc-')],
+  ['Infrastructure', (r) => r.startsWith('infra-')],
+];
+const SHOWN_KINDS = 3;
 
-function serviceText(key) {
-  const text = TEXT.services.items[key].text;
-  if (!SERVICE_WORDING[key]) return text;
-  const [from, to] = SERVICE_WORDING[key];
-  if (!text.includes(from)) throw new Error(`services.items.${key}.text no longer contains "${from}": update SERVICE_WORDING`);
-  return text.replace(from, to);
+/** .github and .github-private hold organization profiles, not projects. */
+const PROFILE_REPOS = new Set(['.github', '.github-private']);
+
+/**
+ * The snapshot of what the page shows, without a date (see resolveDate). Only shown values go in, so a change
+ * GitHub sees but the page does not (a few more bytes of code) changes nothing.
+ *
+ * @param {{ org: string, name: string, fork: boolean, archived: boolean, private: boolean, topics: string[],
+ *   languages?: Record<string, number> }[]} repos every repository of every organization counted, with the
+ *   languages of each active first-party one
+ */
+export function compute(repos) {
+  const active = repos.filter((r) => !r.archived && !PROFILE_REPOS.has(r.name));
+  const firstParty = active.filter((r) => !r.fork);
+  const publicForks = active.filter((r) => r.fork && !r.private).length;
+
+  const kindCounts = KINDS.map(([name, match]) => ({ name, projects: firstParty.filter((r) => match(r.name)).length }));
+  // The biggest kinds, in KINDS order on a tie (the sort is stable).
+  const kinds = kindCounts.sort((a, b) => b.projects - a.projects).slice(0, SHOWN_KINDS);
+
+  const bytes = new Map();
+  let withoutCode = 0;
+  for (const repo of firstParty) {
+    const entries = Object.entries(repo.languages ?? {}).filter(([, size]) => Number(size) > 0);
+    if (entries.length === 0) withoutCode += 1;
+    for (const [language, size] of entries) bytes.set(language, (bytes.get(language) ?? 0) + Number(size));
+  }
+  const total = [...bytes.values()].reduce((a, b) => a + b, 0);
+  const ranked = [...bytes.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const percent = (size) => Math.round((1000 * size) / total) / 10;
+  const languages = ranked.slice(0, TOP_LANGUAGES).map(([name, size]) => ({ name, percent: percent(size), includes: [] }));
+  const rest = ranked.slice(TOP_LANGUAGES);
+  if (rest.length) languages.push({ name: 'Other', percent: percent(rest.reduce((a, [, size]) => a + size, 0)), includes: rest.map(([name]) => name) });
+
+  return {
+    date: '',
+    projects: firstParty.length,
+    kinds,
+    public_forks: publicForks,
+    languages,
+    language_count: bytes.size,
+    // Only the count: the names of private repositories stay out of this public repository.
+    without_code: withoutCode,
+    tech: detect(bytes.keys(), firstParty.flatMap((r) => r.topics)),
+  };
 }
+
+/** stats.json: the snapshot, with its keys in one fixed order. */
+export function statsJson(s) {
+  const data = {
+    date: s.date,
+    projects: s.projects,
+    kinds: s.kinds.map((k) => ({ name: k.name, projects: k.projects })),
+    public_forks: s.public_forks,
+    languages: s.languages.map((l) => ({ name: l.name, percent: l.percent, includes: [...l.includes] })),
+    language_count: s.language_count,
+    without_code: s.without_code,
+    tech: s.tech.map((t) => ({ category: t.category, items: [...t.items] })),
+  };
+  return `${JSON.stringify(data, null, 2)}\n`;
+}
+
+/**
+ * The snapshot with its date: the previous date while every shown value stays the same, so an unchanged run
+ * writes the same bytes; otherwise `today`.
+ */
+export function resolveDate(stats, previous, today) {
+  if (previous != null) {
+    try {
+      const old = JSON.parse(previous);
+      if (typeof old.date === 'string' && statsJson({ ...old, date: '' }) === statsJson({ ...stats, date: '' })) return { ...stats, date: old.date };
+    } catch {
+      // Unreadable or of another shape: this run's values count as new.
+    }
+  }
+  return { ...stats, date: today };
+}
+
+// ------------------------------------------------------------------ content
+
+/** content.json is not what the generator expects. Its text is public, so messages may quote keys. */
+export class ContentError extends Error {}
+
+const WHAT_WE_DO = ['operations', 'development', 'infrastructure', 'openSource'];
+const HOW_WE_WORK = ['secure', 'automated', 'lasting'];
+
+/**
+ * profile/content.json, validated, with whitespace collapsed. Throws a ContentError listing every problem.
+ * Every text of the profile that is not data lives there; it is edited through pull requests.
+ */
+export function loadContent(text) {
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new ContentError('profile/content.json is not valid JSON');
+  }
+  const problems = [];
+  const keys = (value, where, expected) => {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      problems.push(`${where} must be an object`);
+      return {};
+    }
+    const missing = expected.filter((k) => !(k in value));
+    const unknown = Object.keys(value).filter((k) => !expected.includes(k)).sort();
+    if (missing.length) problems.push(`${where} is missing ${missing.join(', ')}`);
+    if (unknown.length) problems.push(`${where} has unknown keys ${unknown.join(', ')}`);
+    return value;
+  };
+  const str = (value, where) => {
+    if (typeof value !== 'string' || !value.trim()) {
+      problems.push(`${where} must be a non-empty string`);
+      return '';
+    }
+    return value.trim().replace(/\s+/g, ' ');
+  };
+  const url = (value, where) => {
+    const v = str(value, where);
+    if (v && !/^https:\/\/[^\s"'<>]+$/.test(v)) problems.push(`${where} must be an https:// URL`);
+    return v;
+  };
+  const items = (value, where, names) => {
+    const obj = keys(value, where, names);
+    return Object.fromEntries(names.map((name) => {
+      const item = keys(obj[name] ?? {}, `${where}.${name}`, ['title', 'text']);
+      return [name, { title: str(item.title, `${where}.${name}.title`), text: str(item.text, `${where}.${name}.text`) }];
+    }));
+  };
+
+  const top = keys(raw, 'content.json', ['hero', 'numbers', 'what_we_do', 'projects', 'tech', 'how_we_work']);
+  const hero = keys(top.hero ?? {}, 'hero', ['title_start', 'title_link', 'title_end', 'lead']);
+  const numbers = keys(top.numbers ?? {}, 'numbers', ['intro']);
+  const whatWeDo = keys(top.what_we_do ?? {}, 'what_we_do', ['intro', 'items']);
+  const projects = keys(top.projects ?? {}, 'projects', ['intro', 'items']);
+  const tech = keys(top.tech ?? {}, 'tech', ['intro']);
+  const howWeWork = keys(top.how_we_work ?? {}, 'how_we_work', ['items']);
+
+  let projectItems = projects.items;
+  if (!Array.isArray(projectItems) || projectItems.length === 0) {
+    if ('items' in projects) problems.push('projects.items must be a non-empty list');
+    projectItems = [];
+  }
+  const content = {
+    hero: Object.fromEntries(['title_start', 'title_link', 'title_end', 'lead'].map((k) => [k, str(hero[k], `hero.${k}`)])),
+    numbers: { intro: str(numbers.intro, 'numbers.intro') },
+    what_we_do: { intro: str(whatWeDo.intro, 'what_we_do.intro'), items: items(whatWeDo.items ?? {}, 'what_we_do.items', WHAT_WE_DO) },
+    projects: {
+      intro: str(projects.intro, 'projects.intro'),
+      items: projectItems.map((p, i) => {
+        const where = `projects.items[${i}]`;
+        const item = keys(p, where, ['name', 'url', 'text', 'links']);
+        let links = item.links;
+        if (!Array.isArray(links)) {
+          if ('links' in item) problems.push(`${where}.links must be a list`);
+          links = [];
+        }
+        return {
+          name: str(item.name, `${where}.name`),
+          url: url(item.url, `${where}.url`),
+          text: str(item.text, `${where}.text`),
+          links: links.map((l, j) => {
+            const link = keys(l, `${where}.links[${j}]`, ['label', 'url']);
+            return { label: str(link.label, `${where}.links[${j}].label`), url: url(link.url, `${where}.links[${j}].url`) };
+          }),
+        };
+      }),
+    },
+    tech: { intro: str(tech.intro, 'tech.intro') },
+    how_we_work: { items: items(howWeWork.items ?? {}, 'how_we_work.items', HOW_WE_WORK) },
+  };
+  if (problems.length) throw new ContentError(`profile/content.json: ${problems.join('; ')}`);
+  return content;
+}
+
+// ------------------------------------------------------------------ README (real text)
 
 /**
  * GitHub links every image that is not already in a link to the image file itself; inside <picture> it does
- * not, so the page's own art is not clickable. The badges keep their links to the technologies' sites.
+ * not, so the page's own art is not clickable.
  */
 const still = (img) => `<picture>${img}</picture>`;
 
-/** The By the numbers tiles: [label, value], the three biggest kinds of project among them. */
-function statTiles(data) {
-  const biggest = Object.entries(data.kinds).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  return [['Projects', data.projects], ...biggest, ['Languages', data.language_count], ['Public forks', data.forks.length]];
-}
+/** The By the numbers tiles: [label, value]. */
+const statTiles = (s) => [['Projects', s.projects], ...s.kinds.map((k) => [k.name, k.projects]), ['Languages', s.language_count], ['Public forks', s.public_forks]];
 
-function readme(data) {
-  const T = TEXT;
+/** The other organization whose first-party code the numbers include. */
+const BLOCKSTORM = { name: 'BlockStorm', url: 'https://github.com/blockstormhu' };
+
+function readme(s, content) {
   const divider = still('<img src="assets/divider.svg" width="100%" alt="">');
-  const tiles = statTiles(data);
-  const legend = data.languages
-    .map((s, i) => `${still(`<img src="assets/swatch-${i}.svg" width="12" height="12" alt="">`)} ${esc(s.name === 'Other' ? `Other (${s.includes.join(', ')})` : s.name)} <b>${s.percent.toFixed(1)}%</b>`)
+  const tiles = statTiles(s);
+  const legend = s.languages
+    .map((l, i) => `${still(`<img src="assets/swatch-${i}.svg" width="12" height="12" alt="">`)} ${esc(l.includes.length ? `${l.name} (${l.includes.join(', ')})` : l.name)} <b>${l.percent.toFixed(1)}%</b>`)
     .join(' &nbsp; ');
-  let note = `Language bytes from GitHub across ${data.projects - data.without_code} first-party repositories in this organization and in BlockStormHU, forks and archives excluded`;
-  if (data.without_code) note += ` (${data.without_code} more ${data.without_code === 1 ? 'has' : 'have'} no language data yet)`;
-
-  const services = ['operations', 'development', 'infrastructure', 'openSource'];
-  const principles = ['secure', 'automated', 'lasting'];
+  let note = `Language bytes from GitHub across ${s.projects - s.without_code} first-party repositories in this organization and in <a href="${BLOCKSTORM.url}">${BLOCKSTORM.name}</a>, forks and archives excluded`;
+  if (s.without_code) note += ` (${s.without_code} more ${s.without_code === 1 ? 'has' : 'have'} no language data yet)`;
+  const { hero, what_we_do: whatWeDo, projects, tech, how_we_work: howWeWork } = content;
 
   return [
-    '<!-- Generated by scripts/profile.mjs from the StormSolutions landing page: edit the script, not this file. -->',
+    '<!-- Generated by scripts/profile.mjs from profile/content.json and GitHub: edit those, not this file. -->',
     '',
     '<div align="center">',
     '',
     still('<img src="assets/hero.svg" width="100%" alt="The StormSolutions logo: a circuit chip with a lightning bolt">'),
     '',
-    `<h1>We design it, build it and <a href="#what-we-do">keep it running</a>.</h1>`,
+    `<h1>${esc(hero.title_start)} <a href="#what-we-do">${esc(hero.title_link)}</a>${esc(hero.title_end)}</h1>`,
     '',
-    `<p>${esc(T.hero.lead)}</p>`,
+    `<p>${esc(hero.lead)}</p>`,
     '',
     '</div>',
     '',
@@ -611,7 +570,7 @@ function readme(data) {
     '',
     '## By the numbers',
     '',
-    `A snapshot of the code we write and run, ${data.date}.`,
+    `${esc(content.numbers.intro)}, ${s.date}.`,
     '',
     '<table><tr>',
     ...tiles.map(
@@ -620,54 +579,52 @@ function readme(data) {
     ),
     '</tr></table>',
     '',
-    still('<img src="assets/languages.svg" width="100%" alt="">'),
-    '',
-    legend,
-    '',
-    `<sub>${esc(note)}.</sub>`,
+    ...(s.languages.length ? [still('<img src="assets/languages.svg" width="100%" alt="">'), '', legend, ''] : []),
+    `<sub>${note}.</sub>`,
     '',
     divider,
     '',
-    `## ${T.services.title}`,
+    '## What we do',
     '',
-    T.services.intro,
+    esc(whatWeDo.intro),
     '',
     '<table><tr>',
-    ...services.map((key) => {
-      const it = T.services.items[key];
-      return `<td valign="top" width="25%">${still(`<img src="assets/icon-${key}.svg" width="56" height="56" alt="">`)}<br><b>${esc(it.title)}</b><p>${esc(serviceText(key))}</p></td>`;
+    ...WHAT_WE_DO.map((key) => {
+      const it = whatWeDo.items[key];
+      return `<td valign="top" width="25%">${still(`<img src="assets/icon-${key}.svg" width="56" height="56" alt="">`)}<br><b>${esc(it.title)}</b><p>${esc(it.text)}</p></td>`;
     }),
     '</tr></table>',
     '',
     divider,
     '',
-    `## ${T.projects.title}`,
+    '## Projects',
     '',
-    T.projects.intro,
+    esc(projects.intro),
     '',
     '<table>',
-    ...PROJECTS.map((p) => {
-      const name = p.url ? `<a href="${p.url}">${esc(p.name)}</a>` : esc(p.name);
-      const links = p.links ? `<p>${p.links.map(([label, url]) => `<a href="${url}"><b>${esc(label)} ↗</b></a>`).join(' &nbsp;·&nbsp; ')}</p>` : '';
-      return `<tr><td width="72" align="center">${still(`<img src="assets/icon-${p.icon}.svg" width="56" height="56" alt="">`)}</td><td><h3>${name}</h3><p>${esc(p.text)}</p>${links}</td></tr>`;
+    ...projects.items.map((p) => {
+      const links = p.links.length ? `<p>${p.links.map((l) => `<a href="${esc(l.url)}"><b>${esc(l.label)} ↗</b></a>`).join(' &nbsp;·&nbsp; ')}</p>` : '';
+      return `<tr><td width="72" align="center">${still('<img src="assets/icon-bolt.svg" width="56" height="56" alt="">')}</td><td><h3><a href="${esc(p.url)}">${esc(p.name)}</a></h3><p>${esc(p.text)}</p>${links}</td></tr>`;
     }),
     '</table>',
     '',
     divider,
     '',
-    `## ${T.technologies.title}`,
+    '## What we build with',
     '',
-    T.technologies.intro,
+    esc(tech.intro),
     '',
-    `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tech-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/tech-light.svg"><img src="assets/tech-light.svg" width="100%" alt="${esc(techLabel())}"></picture>`,
+    s.tech.length
+      ? `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tech-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/tech-light.svg"><img src="assets/tech-light.svg" width="100%" alt="${esc(techLabel(s.tech))}"></picture>`
+      : 'Nothing detected yet.',
     '',
     divider,
     '',
-    `## ${T.approach.title}`,
+    '## How we work',
     '',
     '<table><tr>',
-    ...principles.map((key) => {
-      const it = T.approach.items[key];
+    ...HOW_WE_WORK.map((key) => {
+      const it = howWeWork.items[key];
       return `<td align="center" valign="top" width="33%">${still(`<img src="assets/icon-${key}.svg" width="56" height="56" alt="">`)}<br><b>${esc(it.title)}</b><p>${esc(it.text)}</p></td>`;
     }),
     '</tr></table>',
@@ -675,56 +632,110 @@ function readme(data) {
   ].join('\n');
 }
 
-// ------------------------------------------------------------------ write
+// ------------------------------------------------------------------ the profile
 
-const STATS = join(ASSETS, 'stats.json');
-const statsJson = (d) => `${JSON.stringify({ ...d, languages: d.languages.map(({ colour, ...s }) => s) }, null, 2)}\n`;
-
-const { stats: data, secret } = collect();
-data.languages.forEach((s, i) => (s.colour = s.name === 'Other' ? OTHER : SERIES[i]));
-
-// The snapshot keeps its date while the numbers stay the same, so a run that changes nothing commits nothing.
-if (existsSync(STATS)) {
-  const previous = JSON.parse(readFileSync(STATS, 'utf8'));
-  if (statsJson({ ...previous, date: '' }) === statsJson({ ...data, date: '' })) data.date = previous.date;
+/**
+ * Every generated file, by its path under profile/: a pure function of the snapshot, the content, TECH and the
+ * committed badges and hero logo. The snapshot goes through its JSON first, so nothing that is not stored can
+ * reach the page.
+ */
+export function render(stats, content) {
+  const s = JSON.parse(statsJson(stats));
+  const languages = s.languages.map((l, i) => ({ ...l, colour: l.name === 'Other' ? OTHER : SERIES[i] }));
+  const files = {
+    'README.md': readme(s, content),
+    'assets/hero.svg': heroArt(readFileSync(HERO_LOGO, 'utf8').trim()),
+    'assets/divider.svg': dividerArt(),
+    'assets/spacer.svg': spacerArt(),
+    ...(languages.length ? { 'assets/languages.svg': languagesArt(languages) } : {}),
+    ...Object.fromEntries(languages.map((l, i) => [`assets/swatch-${i}.svg`, swatchArt(l.colour)])),
+    ...Object.fromEntries(WHAT_WE_DO.map((k, i) => [`assets/icon-${k}.svg`, iconArt(k, i + 1)])),
+    ...Object.fromEntries(HOW_WE_WORK.map((k, i) => [`assets/icon-${k}.svg`, iconArt(k, i + 1)])),
+    'assets/icon-bolt.svg': iconArt('bolt', 1, { accent: true }),
+    ...(s.tech.length ? Object.fromEntries(Object.keys(GH).map((theme) => [`assets/tech-${theme}.svg`, techArt(s.tech, theme)])) : {}),
+    'assets/stats.json': statsJson(s),
+  };
+  return files;
 }
 
-mkdirSync(ASSETS, { recursive: true });
-if (BADGES) {
-  // Drawn into a new folder that replaces the old one only when every badge succeeded.
-  const fresh = join(ASSETS, 'badges.new');
-  rmSync(fresh, { recursive: true, force: true });
-  await writeBadges(fresh);
-  rmSync(join(ASSETS, 'badges'), { recursive: true, force: true });
-  renameSync(fresh, join(ASSETS, 'badges'));
+/**
+ * The profile for `repos` (see compute): the snapshot dated against the previous stats.json, and every file.
+ *
+ * @param {{ repos: object[], contentText: string, previous: string | null, today: string }} input
+ */
+export function generate({ repos, contentText, previous, today }) {
+  const content = loadContent(contentText);
+  const stats = resolveDate(compute(repos), previous, today);
+  return { stats, files: render(stats, content) };
 }
-for (const [, items] of techGroups()) {
-  for (const name of items) {
-    if (!TECH[name]) throw new Error(`the landing page lists ${name}, which TECH does not have: add it, then run with --badges`);
-    if (!existsSync(join(ASSETS, 'badges', badgeFile(name)))) throw new Error(`there is no badge for ${name}: run with --badges`);
+
+/**
+ * Writes `files` into `profileDir`: every generated file under assets/ is replaced (the badges stay), so a file a
+ * run no longer makes (a swatch) disappears.
+ */
+export function writeProfile(profileDir, files) {
+  const assets = join(profileDir, 'assets');
+  mkdirSync(assets, { recursive: true });
+  for (const entry of readdirSync(assets)) if (entry !== 'badges') rmSync(join(assets, entry), { recursive: true, force: true });
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(profileDir, name), text);
+}
+
+// ------------------------------------------------------------------ main
+
+/** Every repository of every organization counted, with the languages of each active first-party one. */
+function collect() {
+  const repos = [];
+  const secret = [];
+  for (const org of ORGS) {
+    const listed = listRepos(org);
+    secret.push(...secretRepos(listed));
+    for (const repo of listed) {
+      const firstParty = !repo.archived && !repo.fork && !PROFILE_REPOS.has(repo.name);
+      repos.push({ org, ...repo, ...(firstParty ? { languages: ghJson(org, 'api', `repos/${org}/${repo.name}/languages`) } : {}) });
+    }
   }
+  return { repos, secret };
 }
 
-const files = {
-  'hero.svg': heroArt(),
-  'divider.svg': dividerArt(),
-  'spacer.svg': spacerArt(),
-  'languages.svg': languagesArt(data),
-  ...Object.fromEntries(data.languages.map((s, i) => [`swatch-${i}.svg`, swatchArt(s.colour)])),
-  ...Object.fromEntries(['operations', 'development', 'infrastructure', 'openSource'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
-  ...Object.fromEntries(['secure', 'automated', 'lasting'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
-  ...Object.fromEntries(PROJECTS.map((p, i) => [`icon-${p.icon}.svg`, iconArt(p.icon, i + 1, { accent: i === 0 })])),
-  ...Object.fromEntries(Object.keys(GH).map((theme) => [`tech-${theme}.svg`, techArt(theme)])),
-  'stats.json': statsJson(data),
-};
-const outputs = { 'README.md': readme(data), ...Object.fromEntries(Object.entries(files).map(([name, text]) => [`assets/${name}`, text])) };
-const leaks = findLeaks(outputs, secret);
-if (leaks.length) {
-  for (const leak of leaks) console.error(`leak: ${leak}`);
-  throw new Error('not written: an output names a private repository');
+async function main(args) {
+  const known = new Set(['--badges', '--logo', '--web']);
+  const webArg = args.indexOf('--web');
+  if (webArg >= 0 && !args[webArg + 1]) throw new Error('--web needs the path of the landing page');
+  const unknown = args.filter((a, i) => !known.has(a) && i !== webArg + 1);
+  if (unknown.length || (webArg >= 0 && !args.includes('--logo'))) throw new Error('usage: node scripts/profile.mjs [--badges] [--logo [--web <path>]]');
+
+  if (args.includes('--logo')) {
+    // The landing page's code runs only here, by hand; CI never passes --logo.
+    const web = resolve(webArg >= 0 ? args[webArg + 1] : join(ROOT, '..', '..', 'Webs', 'StormSolutions-Web'));
+    const { logoSvg } = await import(pathToFileURL(join(web, 'src', 'logo.mjs')).href);
+    writeFileSync(HERO_LOGO, `${logoSvg({ id: 'hero-logo', animated: true })}\n`);
+  }
+  if (!existsSync(HERO_LOGO)) throw new Error('there is no hero logo: run with --logo');
+  if (args.includes('--badges')) {
+    // Drawn into a new folder that replaces the old one only when every badge succeeded.
+    const fresh = `${BADGES}.new`;
+    rmSync(fresh, { recursive: true, force: true });
+    await writeBadges(fresh, LOGOS);
+    rmSync(BADGES, { recursive: true, force: true });
+    renameSync(fresh, BADGES);
+  }
+  for (const t of allTech()) if (!existsSync(join(BADGES, badgeFile(t.name)))) throw new Error(`there is no badge for ${t.name}: run with --badges`);
+
+  const contentText = readFileSync(join(PROFILE, 'content.json'), 'utf8');
+  const statsPath = join(PROFILE, 'assets', 'stats.json');
+  const previous = existsSync(statsPath) ? readFileSync(statsPath, 'utf8') : null;
+  const { repos, secret } = collect();
+  const { stats, files } = generate({ repos, contentText, previous, today: new Date().toISOString().slice(0, 10) });
+
+  const leaks = findLeaks({ ...files, 'content.json': contentText }, secret);
+  if (leaks.length) {
+    for (const leak of leaks) console.error(`leak: ${leak}`);
+    throw new Error('not written: an output names a private repository');
+  }
+  // Only now are the old files replaced, so a failed run leaves the last good profile in place.
+  writeProfile(PROFILE, files);
+  console.log(`wrote README.md and ${Object.keys(files).length - 1} assets; snapshot ${stats.date}, ${stats.projects} projects, ${stats.tech.reduce((a, t) => a + t.items.length, 0)} technologies`);
 }
-// Only now are the old files replaced, so a failed run leaves the last good profile in place.
-for (const entry of readdirSync(ASSETS)) if (entry !== 'badges') rmSync(join(ASSETS, entry), { recursive: true, force: true });
-for (const [name, text] of Object.entries(files)) writeFileSync(join(ASSETS, name), text);
-writeFileSync(README, outputs['README.md']);
-console.log(`wrote README.md, ${Object.keys(files).length - 1} images and stats.json${BADGES ? `, ${Object.keys(TECH).length} badges` : ''}; ${data.projects} projects`);
+
+// Run as a script (not imported by the tests); real paths, so a symlinked checkout still runs.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main(process.argv.slice(2));

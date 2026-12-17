@@ -45,3 +45,48 @@ export function normalize(text) {
     .normalize('NFC')
     .replace(/\s+/g, ' ');
 }
+
+/** Every file the profile may contain; add a pattern here with any new kind of file. */
+export const ALLOWED = [
+  /^profile\/README\.md$/,
+  /^profile\/content\.json$/,
+  /^profile\/assets\/stats\.json$/,
+  /^profile\/assets\/(hero|divider|spacer|languages|tech-light|tech-dark)\.svg$/,
+  /^profile\/assets\/swatch-[0-9]+\.svg$/,
+  /^profile\/assets\/icon-[A-Za-z]+\.svg$/,
+  /^profile\/assets\/badges\/[a-z0-9-]+\.svg$/,
+  /^profile\/logos\/[a-z0-9-]+\.(svg|png)$/,
+];
+export const MAX_BYTES = 1024 * 1024;
+const BINARY = /\.(png|jpg)$/;
+
+/**
+ * The problems with files about to be published: under profile/ (`profile: true`) only files the profile has
+ * (ALLOWED), regular files (`bytes` not null) of at most MAX_BYTES; everywhere, no private repository's name in
+ * a file name or its name or description in a file's content. A file whose name leaks is reported without it.
+ *
+ * @param {{ path: string, profile: boolean, bytes: Buffer | null }[]} files paths relative to the repository root
+ * @param {{ name: string, description: string }[]} secret every repository that is not public
+ * @returns {string[]}
+ */
+export function checkFiles(files, secret) {
+  // Numbered, so two withheld files stay apart; the number says nothing about the name.
+  const leakingNames = new Map(files.filter((f) => findLeaks({ name: f.path }, secret).length).map((f, i) => [f.path, i + 1]));
+  const label = (path) => (leakingNames.has(path) ? `a file whose name is withheld (${leakingNames.get(path)})` : path);
+  const problems = [...leakingNames.keys()].map(() => 'a file name contains a private repository name');
+  const texts = {};
+  for (const { path, profile, bytes } of files) {
+    if (bytes === null) {
+      problems.push(`${label(path)}: not a regular file`);
+      continue;
+    }
+    if (profile && !ALLOWED.some((re) => re.test(path))) {
+      problems.push(`${label(path)}: a file the profile does not have`);
+      continue;
+    }
+    if (profile && bytes.length > MAX_BYTES) problems.push(`${label(path)}: larger than ${MAX_BYTES} bytes`);
+    // Images byte for byte, so their text chunks are checked too; everything else as UTF-8.
+    texts[label(path)] = bytes.toString(BINARY.test(path) ? 'latin1' : 'utf8');
+  }
+  return [...problems, ...findLeaks(texts, secret)];
+}

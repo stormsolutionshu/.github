@@ -1,48 +1,50 @@
 {
   "date": "2026-12-17",
   "projects": 21,
-  "kinds": {
-    "Minecraft plugins": 9,
-    "Web apps": 6,
-    "Discord bots": 1,
-    "Infrastructure": 1
-  },
-  "forks": [
-    "blockstormhu/mc-fastasyncworldedit-legacy-fork",
-    "blockstormhu/mc-gen-splitting-fork",
-    "blockstormhu/mc-intave-fork",
-    "blockstormhu/mc-phantomworlds-fork",
-    "blockstormhu/mc-znpcsplus-fork"
+  "kinds": [
+    {
+      "name": "Minecraft plugins",
+      "projects": 9
+    },
+    {
+      "name": "Web apps",
+      "projects": 6
+    },
+    {
+      "name": "Bots",
+      "projects": 1
+    }
   ],
+  "public_forks": 5,
   "languages": [
     {
       "name": "Java",
-      "bytes": 5598991,
-      "percent": 59.1
+      "percent": 59.1,
+      "includes": []
     },
     {
       "name": "TypeScript",
-      "bytes": 2579592,
-      "percent": 27.2
+      "percent": 27.2,
+      "includes": []
     },
     {
       "name": "Python",
-      "bytes": 450883,
-      "percent": 4.8
+      "percent": 4.8,
+      "includes": []
     },
     {
       "name": "JavaScript",
-      "bytes": 259622,
-      "percent": 2.7
+      "percent": 2.7,
+      "includes": []
     },
     {
       "name": "CSS",
-      "bytes": 241618,
-      "percent": 2.5
+      "percent": 2.5,
+      "includes": []
     },
     {
       "name": "Other",
-      "bytes": 349336,
+      "percent": 3.7,
       "includes": [
         "Shell",
         "Jinja",
@@ -51,10 +53,76 @@
         "Dockerfile",
         "Kotlin",
         "PLpgSQL"
-      ],
-      "percent": 3.7
+      ]
     }
   ],
   "language_count": 12,
-  "without_code": 1
+  "without_code": 1,
+  "tech": [
+    {
+      "category": "Languages",
+      "items": [
+        "Java",
+        "TypeScript",
+        "Rust",
+        "Python"
+      ]
+    },
+    {
+      "category": "Minecraft platform",
+      "items": [
+        "Purpur",
+        "Folia",
+        "Paper",
+        "Carbon",
+        "Velocity",
+        "PacketEvents"
+      ]
+    },
+    {
+      "category": "Web & applications",
+      "items": [
+        "Node.js",
+        "Fastify",
+        "React",
+        "Angular",
+        "Vite",
+        "Axum",
+        "WebRTC",
+        "discord.js"
+      ]
+    },
+    {
+      "category": "Data stores",
+      "items": [
+        "MySQL",
+        "MariaDB",
+        "Redis"
+      ]
+    },
+    {
+      "category": "Build & CI/CD",
+      "items": [
+        "Gradle",
+        "Docker",
+        "GitHub Actions",
+        "Reposilite"
+      ]
+    },
+    {
+      "category": "Infrastructure & operations",
+      "items": [
+        "Ansible",
+        "Calagopus",
+        "Nginx",
+        "WireGuard",
+        "nftables",
+        "Restic",
+        "Zabbix",
+        "Cloudflare",
+        "Let's Encrypt",
+        "Debian"
+      ]
+    }
+  ]
 }

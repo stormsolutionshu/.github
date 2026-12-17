@@ -1,0 +1,65 @@
+{
+  "hero": {
+    "title_start": "We design it, build it and",
+    "title_link": "keep it running",
+    "title_end": ".",
+    "lead": "StormSolutions is a versatile team where developers, builders and other creators work together. We make web applications, plugins, bots and developer tools, and we run the infrastructure behind them ourselves."
+  },
+  "numbers": {
+    "intro": "A snapshot of the code we write and run"
+  },
+  "what_we_do": {
+    "intro": "A small team that owns the whole system, from the hardware to the gameplay.",
+    "items": {
+      "operations": {
+        "title": "Game server operations",
+        "text": "We host and run game servers on our own infrastructure, from the proxies to the game instances."
+      },
+      "development": {
+        "title": "Plugin & software development",
+        "text": "Custom Minecraft plugins built on a shared core library, plus web applications and bots."
+      },
+      "infrastructure": {
+        "title": "Infrastructure & DevOps",
+        "text": "Servers, networking and firewalls managed as code, containerised services and continuous integration on every change."
+      },
+      "openSource": {
+        "title": "Open source",
+        "text": "We maintain public forks of the projects we depend on and keep our improvements available to everyone."
+      }
+    }
+  },
+  "projects": {
+    "intro": "What we build and run ourselves.",
+    "items": [
+      {
+        "name": "BlockStorm",
+        "url": "https://blockstorm.hu",
+        "text": "A Minecraft network whose plugins, web services and infrastructure are built and run by our team.",
+        "links": [
+          { "label": "blockstorm.hu", "url": "https://blockstorm.hu" },
+          { "label": "BlockStorm on GitHub", "url": "https://github.com/blockstormhu" }
+        ]
+      }
+    ]
+  },
+  "tech": {
+    "intro": "The languages, platforms and tools our active projects use, detected from our repositories every day."
+  },
+  "how_we_work": {
+    "items": {
+      "secure": {
+        "title": "Secure by default",
+        "text": "Security is not an afterthought: services run with the least privilege they need, and changes are reviewed before they ship."
+      },
+      "automated": {
+        "title": "Automation first",
+        "text": "Builds, tests and deployments are automated, so every release is repeatable and predictable."
+      },
+      "lasting": {
+        "title": "Built to last",
+        "text": "We prefer simple, well-documented systems we can maintain for years over quick fixes."
+      }
+    }
+  }
+}

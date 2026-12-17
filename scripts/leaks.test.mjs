@@ -1,7 +1,7 @@
 // Tests for the leak check, with made-up repositories only. Run: node --test 'scripts/*.test.mjs'
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findLeaks } from './leaks.mjs';
+import { MAX_BYTES, checkFiles, findLeaks } from './leaks.mjs';
 
 const secret = [
   { name: 'web-secret-panel', description: 'Internal dashboard for the night shift' },
@@ -58,3 +58,60 @@ test('treats accented letters as part of a name', () => {
   assert.deepEqual(findLeaks({ a: 'statsé' }, secret), []);
 });
 
+
+const file = (path, text, profile = path.startsWith('profile/')) => ({ path, profile, bytes: Buffer.from(text) });
+
+test('checkFiles accepts the files the profile has, content.json too', () => {
+  const files = [
+    file('profile/README.md', 'Hello'),
+    file('profile/content.json', '{}'),
+    file('profile/assets/stats.json', '{}'),
+    file('profile/assets/hero.svg', '<svg/>'),
+    file('profile/assets/swatch-3.svg', '<svg/>'),
+    file('profile/assets/icon-openSource.svg', '<svg/>'),
+    file('profile/assets/tech-dark.svg', '<svg/>'),
+    file('profile/assets/badges/node-js.svg', '<svg/>'),
+    file('profile/logos/purpur.png', 'PNG'),
+    file('scripts/anything-else.mjs', 'code'),
+  ];
+  // Without "stats", whose name the "." of stats.json would end (a private repository named so stops every run).
+  assert.deepEqual(checkFiles(files, secret.filter((r) => r.name !== 'stats')), []);
+});
+
+test('checkFiles refuses a file the profile does not have, a link and an oversized file', () => {
+  const problems = checkFiles(
+    [
+      file('profile/notes.txt', 'x'),
+      file('profile/assets/extra.js', 'x'),
+      { path: 'profile/assets/hero.svg', profile: true, bytes: null },
+      { path: 'profile/README.md', profile: true, bytes: Buffer.alloc(MAX_BYTES + 1) },
+    ],
+    secret,
+  );
+  assert.deepEqual(problems, [
+    'profile/notes.txt: a file the profile does not have',
+    'profile/assets/extra.js: a file the profile does not have',
+    'profile/assets/hero.svg: not a regular file',
+    `profile/README.md: larger than ${MAX_BYTES} bytes`,
+  ]);
+});
+
+test('checkFiles refuses a private name in any file, under profile/ or tracked elsewhere', () => {
+  assert.deepEqual(checkFiles([file('profile/content.json', '{"intro": "Try web-secret-panel"}')], secret), [
+    'profile/content.json contains a private repository name',
+  ]);
+  assert.deepEqual(checkFiles([file('AGENTS.md', 'internal dashboard for the night shift')], secret), [
+    'AGENTS.md contains a private repository description',
+  ]);
+});
+
+test('checkFiles withholds a file name that leaks, and keeps two such files apart', () => {
+  const problems = checkFiles([file('docs/web-secret-panel.md', 'web-secret-panel'), file('stats.txt', 'stats')], secret);
+  assert.ok(problems.every((p) => !p.includes('web-secret-panel') && !/\bstats\b/.test(p.replace('stats.txt', ''))));
+  assert.deepEqual(problems, [
+    'a file name contains a private repository name',
+    'a file name contains a private repository name',
+    'a file whose name is withheld (1) contains a private repository name',
+    'a file whose name is withheld (2) contains a private repository name',
+  ]);
+});
