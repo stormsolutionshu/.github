@@ -25,7 +25,7 @@ and issue templates. **This repository is public.**
 
 ## Commands
 
-- Tests: `node --test scripts/`
+- Tests: `node --test 'scripts/*.test.mjs'`
 - Leak check of the committed profile (uses your `gh` login): `node scripts/check-leaks.mjs`
 - Generate locally (uses your `gh` login; needs the landing page checked out, by default at
   `../../Webs/StormSolutions-Web`): `node scripts/profile.mjs [--web <path>]`
