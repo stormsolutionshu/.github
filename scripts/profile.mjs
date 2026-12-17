@@ -1,23 +1,25 @@
 #!/usr/bin/env node
 /**
- * Draws the organization profile (profile/README.md and profile/assets/*.svg) in the design of the
- * StormSolutions landing page: navy board, chamfered "chip" frames with mounting holes, small chips with
- * pins for icons, PCB traces with current pulses, monospace silkscreen labels.
+ * Writes the organization profile (profile/README.md and the images in profile/assets/) in the design of
+ * the StormSolutions landing page.
  *
- * GitHub strips CSS from READMEs, so every section is an SVG image. The logo comes from the landing
- * page's own code (src/logo.mjs); the colours, the circuit traces and the icons below are copied from
- * its site.css and page.mjs: keep them in step when the site changes.
+ * GitHub strips CSS, scripts and inline SVG from READMEs, so every word is real Markdown/HTML text
+ * (selectable, with real links) and the site's look and motion live in images without words: the hero
+ * chip with its circuit, small chips with pins for icons, traces with flowing current between sections
+ * and the language bar. The logo comes from the landing page's own code (src/logo.mjs), the text from its
+ * translations and technologies; the colours, traces and icons below are copied from its site.css and
+ * page.mjs: keep them in step when the site changes.
  *
  * The numbers are read with the GitHub CLI (`gh`, signed in with read access to the private
  * repositories) and count first-party code only: forks, archived repositories and the `.github` and
- * `.github-private` profile repositories are left out. Never edit the SVGs or the README's stats block by hand.
+ * `.github-private` profile repositories are left out. Never edit the README or the images by hand.
  *
  *   node scripts/profile.mjs [--web <path to StormSolutions-Web>]
  *   (default: ../../Webs/StormSolutions-Web from this repository, as in ~/Projects/StormSolutions)
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -49,8 +51,6 @@ const C = {
   traceDim: 'rgb(14 152 178 / 0.38)',
   hole: 'rgb(14 152 178 / 0.75)',
 };
-const SANS = "system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Helvetica Neue',Arial,sans-serif";
-const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
 
 // Validated with the dataviz skill's validate_palette.js against #0d1626 (all checks pass).
 const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b'];
@@ -97,76 +97,9 @@ const CIRCUIT_VIAS = [[350, 130], [880, 350], [386, 880], [120, 315]];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const n = (v) => String(Math.round(v * 10) / 10);
 
-/** Rough text width for laying out lines (the README renders with the reader's system fonts). */
-function textWidth(text, size, mono = false) {
-  if (mono) return text.length * size * 0.6;
-  let w = 0;
-  for (const ch of text) {
-    if (' .,:;\'|!ilIjtf()[]'.includes(ch)) w += 0.3;
-    else if ('mwMW@'.includes(ch)) w += 0.86;
-    else if (/[A-Z]/.test(ch)) w += 0.66;
-    else if (/[0-9]/.test(ch)) w += 0.57;
-    else w += 0.53;
-  }
-  return w * size;
-}
-
-/** Greedy word wrap. */
-function wrap(text, maxWidth, size) {
-  const lines = [];
-  let line = '';
-  for (const word of text.split(/\s+/)) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && textWidth(next, size) > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-/** Wraps an uppercase monospace label (with letter-spacing) into lines no wider than maxWidth. */
-function wrapMono(text, maxWidth, size, spacing) {
-  const width = (s) => s.length * (size * 0.6 + spacing);
-  const lines = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && width(next) > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-/** Multi-line text; returns [markup, height used]. */
-function textBlock(lines, { x, y, size, lineHeight = 1.55, fill = C.muted, anchor = 'start', weight = 400, family = SANS }) {
-  const step = size * lineHeight;
-  const spans = lines.map((l, i) => `<tspan x="${n(x)}" dy="${i === 0 ? 0 : n(step)}">${esc(l)}</tspan>`).join('');
-  return [
-    `<text x="${n(x)}" y="${n(y)}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${spans}</text>`,
-    step * lines.length,
-  ];
-}
-
 /** A rectangle with chamfered corners: the frame of every chip on the site. */
 const chamfer = (x, y, w, h, cut) =>
   `M${n(x + cut)} ${n(y)}H${n(x + w - cut)}L${n(x + w)} ${n(y + cut)}V${n(y + h - cut)}L${n(x + w - cut)} ${n(y + h)}H${n(x + cut)}L${n(x)} ${n(y + h - cut)}V${n(y + cut)}Z`;
-
-/** A chip frame with optional mounting holes in the corners (.chip.holes). */
-function chip(x, y, w, h, { cut = 16, fill = C.surface, stroke = C.border, holes = true } = {}) {
-  let out = `<path d="${chamfer(x + 0.5, y + 0.5, w - 1, h - 1, cut)}" fill="${fill}" stroke="${stroke}"/>`;
-  if (holes) {
-    const inset = cut * 0.5 + 4 + 3.5;
-    for (const [hx, hy] of [[x + inset, y + inset], [x + w - inset, y + inset], [x + inset, y + h - inset], [x + w - inset, y + h - inset]]) {
-      out += `<circle cx="${n(hx)}" cy="${n(hy)}" r="3.5" fill="${C.hole}"/>`;
-    }
-  }
-  return out;
-}
 
 /** A small chip with pins on four sides holding an icon (.mini-chip), centred on (cx, cy). */
 function miniChip(cx, cy, icon, { size = 44, accent = false } = {}) {
@@ -200,16 +133,14 @@ const TILE =
   '<path d="M28 36h64l40 40h76M28 120h36l32 32v60M168 20v28M150 132h62M132 176l28 28h52"/><g stroke-opacity="0.08"><circle cx="24" cy="36" r="4"/><circle cx="212" cy="76" r="4"/><circle cx="24" cy="120" r="4"/><circle cx="96" cy="216" r="4"/><circle cx="168" cy="16" r="4"/><circle cx="168" cy="52" r="4"/><circle cx="146" cy="132" r="4"/><circle cx="216" cy="132" r="4"/><circle cx="129" cy="173" r="4"/><circle cx="216" cy="204" r="4"/></g></g></pattern>';
 
 /**
- * The site's animations (site.css), as far as an image can have them: the hero comes in once (text rises,
- * the chip powers on), the logo glows, current pulses run along the traces and the principles' current
- * flows along its line. The site's scroll reveal becomes the same rise, staggered, when the image loads
- * (an image gets no scroll position); hover effects are impossible in an image. Readers who ask for less
- * motion get none of it, with nothing left hidden.
+ * The site's animations (site.css), as far as an image can have them: the hero chip powers on once and
+ * glows, current pulses run along its traces, current flows along the dividers like the site's principles
+ * line, the icon chips power on one after another and their frames glow like a hovered card, and the
+ * language bar grows in. Readers who ask for less motion get none of it, with nothing left hidden.
  */
 const EASE = 'cubic-bezier(.2,.7,.2,1)';
 const STAGGER = 120;
 const MOTION = `<style>
-.rise{animation:rise 700ms ${EASE} backwards}
 .power{transform-box:fill-box;transform-origin:center;animation:power-on 980ms ${EASE} ${STAGGER}ms backwards}
 .glow{opacity:.55;animation:glow 3.2s ease-in-out infinite alternate}
 .pulse{fill:none;stroke:${C.accent};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70 2000;stroke-dashoffset:70;animation:current 5s steps(150) infinite}
@@ -217,43 +148,16 @@ const MOTION = `<style>
 .logo-pulses path{fill:none;stroke:${C.accent};stroke-width:10;stroke-linecap:round;stroke-dasharray:70 2000;stroke-dashoffset:70;animation:current 5s steps(150) infinite}
 .logo-pulses path:nth-child(2){animation-delay:-2.5s}.logo-pulses path:nth-child(3){animation-delay:-1.25s}.logo-pulses path:nth-child(4){animation-delay:-3.75s}
 .flow{animation:flow 4.5s linear infinite}
-@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 900ms ${EASE} backwards}
+.glow-frame{opacity:0;animation:glow-frame 3.2s ease-in-out infinite alternate}
 @keyframes power-on{from{opacity:0;transform:scale(.94)}}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes glow-frame{from{opacity:0}to{opacity:.85}}
 @keyframes current{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
 @keyframes flow{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
-@media (prefers-reduced-motion:reduce){.rise,.power,.glow,.pulse,.logo-pulses path,.flow{animation:none}.flow{opacity:0}}
+@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame{animation:none}.flow,.glow-frame{opacity:0}}
 </style>`;
-
-/** Wraps markup in a group that rises into place, `step` staggers after the first. */
-const rise = (markup, step = 0) => `<g class="rise" style="animation-delay:${step * STAGGER}ms">${markup}</g>`;
-
-/** Wraps a section into one SVG document with a title and description for screen readers. */
-function svgDoc(height, title, desc, body, { motion = true } = {}) {
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${n(height)}" viewBox="0 0 ${WIDTH} ${n(height)}" role="img" aria-labelledby="t d">\n` +
-    `<title id="t">${esc(title)}</title>\n<desc id="d">${esc(desc)}</desc>\n` +
-    `<defs>${TILE}</defs>${motion ? MOTION : ''}\n${body}\n</svg>\n`
-  );
-}
-
-/** The board every section sits on: a navy chip frame with the site's background pattern. */
-function board(height, inner = '') {
-  return (
-    `<path d="${chamfer(0.5, 0.5, WIDTH - 1, height - 1, 20)}" fill="${C.bg}" stroke="${C.border}"/>` +
-    `<path d="${chamfer(0.5, 0.5, WIDTH - 1, height - 1, 20)}" fill="url(#tile)"/>` +
-    inner
-  );
-}
-
-/** Section heading as on the site: title, muted intro. Returns [markup, y below]. */
-function heading(title, intro, y = 64) {
-  let out = `<text x="48" y="${y}" font-family="${SANS}" font-size="30" font-weight="750" letter-spacing="-0.3" fill="${C.text}">${esc(title)}</text>`;
-  if (!intro) return [rise(out), y + 30];
-  const [t] = textBlock([intro], { x: 48, y: y + 34, size: 16 });
-  out += t;
-  return [rise(out), y + 60];
-}
 
 // ------------------------------------------------------------------ data
 
@@ -311,277 +215,279 @@ function collect() {
   };
 }
 
-// ------------------------------------------------------------------ sections
+// ------------------------------------------------------------------ art (images with no words)
 
-function hero() {
-  const H = 400;
-  // Logo 200px, centred on (735, 200); the circuit box is twice its size around it.
-  const L = 200;
-  const lx = 735 - L / 2;
+/** Wraps wordless art into an SVG document; decorative art gets no role. */
+function art(width, height, body, label) {
+  const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${n(height)}" viewBox="0 0 ${width} ${n(height)}" ${a11y}>\n<defs>${TILE}</defs>${MOTION}\n${body}\n</svg>\n`;
+}
+
+/** The hero: the chip with its circuit on the navy board, powering on, glowing, with current pulses. */
+function heroArt() {
+  const H = 260;
+  const L = 180;
+  const cx = WIDTH / 2;
+  const lx = cx - L / 2;
   const ly = H / 2 - L / 2;
   const box = `translate(${n(lx - L / 2)} ${n(ly - L / 2)}) scale(${n((2 * L) / 1000)})`;
   const traces = CIRCUIT_TRACES.map((d) => `<path d="${d}"/>`).join('');
   const pulses = CIRCUIT_TRACES.map((d, i) => `<path class="pulse${i % 3 === 1 ? ' d1' : i % 3 === 2 ? ' d2' : ''}${i % 4 === 3 ? ' slow' : ''}" d="${d}" pathLength="1000" stroke-width="5"/>`).join('');
   const pads = CIRCUIT_PADS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join('');
-  const vias = CIRCUIT_VIAS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${C.traceDim}" stroke-width="4"/>`).join('');
-  const circuit =
-    `<g clip-path="url(#board)"><g transform="${box}">` +
-    `<g fill="none" stroke="${C.traceDim}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${traces}</g>` +
-    `<g>${pulses}</g><g fill="${C.traceDim}">${pads}</g>${vias}</g></g>`;
-  const halo = `<radialGradient id="halo"><stop offset="0" stop-color="${C.accent}" stop-opacity="0.22"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></radialGradient>`;
+  // Longer traces out to both edges of the wide board, routed with 45° bends like the site's.
+  const left = [
+    [[cx - L, H / 2 - 52], [cx - L - 70, H / 2 - 52], [cx - L - 100, H / 2 - 82], [70, H / 2 - 82]],
+    [[cx - L + 14, H / 2 + 8], [110, H / 2 + 8]],
+    [[cx - L - 40, H / 2 + 60], [cx - L - 120, H / 2 + 60], [cx - L - 150, H / 2 + 90], [40, H / 2 + 90]],
+  ];
+  const mirror = (pts) => pts.map(([x, y]) => [WIDTH - x, y]);
+  const wide = [...left, ...left.map(mirror)];
+  const widePath = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('');
+  const wideTraces = wide.map((pts) => `<path d="${widePath(pts)}"/>`).join('');
+  const widePulses = wide.map((pts, i) => `<path class="pulse${i % 2 ? ' d1' : ' d2'}${i % 3 === 0 ? ' slow' : ''}" d="${widePath(pts)}" pathLength="1000" stroke-width="2"/>`).join('');
+  const widePads = wide.map((pts) => { const [x, y] = pts[pts.length - 1]; return `<circle cx="${n(x)}" cy="${n(y)}" r="3.5"/>`; }).join('');
+  const halo = `<radialGradient id="halo"><stop offset="0" stop-color="${C.accent}" stop-opacity="0.24"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></radialGradient>`;
   const logo = logoSvg({ id: 'hero-logo', animated: true }).replace('<svg ', `<svg x="${lx}" y="${ly}" width="${L}" height="${L}" `);
-
-  const brand =
-    logoSvg({ id: 'brand-logo' }).replace('<svg ', `<svg x="48" y="34" width="30" height="30" `) +
-    `<text x="88" y="56" font-family="${SANS}" font-size="18" font-weight="700" fill="${C.text}">Storm<tspan fill="${C.accent}">Solutions</tspan></text>`;
-  const h = TEXT.hero;
-  const title =
-    `<text x="48" y="150" font-family="${SANS}" font-size="42" font-weight="750" letter-spacing="-0.4" fill="${C.text}">` +
-    `<tspan x="48">We design it, build it</tspan><tspan x="48" dy="50">and <tspan fill="${C.accent}">keep it running</tspan>.</tspan></text>`;
-  const [lead] = textBlock(wrap(h.lead, 470, 16), { x: 48, y: 244, size: 16, lineHeight: 1.6 });
-
   const body =
     `<defs><clipPath id="board"><path d="${chamfer(1, 1, WIDTH - 2, H - 2, 20)}"/></clipPath>${halo}</defs>` +
-    board(H) +
-    `<g class="power">${circuit}<circle class="glow" cx="735" cy="${H / 2}" r="190" fill="url(#halo)"/>${logo}</g>` +
-    rise(brand + title) +
-    rise(lead, 1);
-  return svgDoc(H, 'StormSolutions: we design it, build it and keep it running.', h.lead, body);
+    `<path d="${chamfer(0.5, 0.5, WIDTH - 1, H - 1, 20)}" fill="${C.bg}" stroke="${C.border}"/>` +
+    `<path d="${chamfer(0.5, 0.5, WIDTH - 1, H - 1, 20)}" fill="url(#tile)"/>` +
+    `<g clip-path="url(#board)">` +
+    `<g fill="none" stroke="${C.traceDim}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${wideTraces}</g><g>${widePulses}</g><g fill="${C.traceDim}">${widePads}</g>` +
+    `<g class="power"><g transform="${box}"><g fill="none" stroke="${C.traceDim}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${traces}</g><g>${pulses}</g><g fill="${C.traceDim}">${pads}</g></g>` +
+    `<circle class="glow" cx="${cx}" cy="${H / 2}" r="170" fill="url(#halo)"/>${logo}</g></g>`;
+  return art(WIDTH, H, body, 'The StormSolutions logo: a circuit chip with a lightning bolt, with current running along its traces');
 }
 
-function services() {
-  const s = TEXT.services;
-  const items = [
-    ['operations', s.items.operations],
-    ['development', s.items.development],
-    ['infrastructure', s.items.infrastructure],
-    ['openSource', s.items.openSource],
-  ];
-  const [head, top] = heading(s.title, s.intro);
-  const gap = 16;
-  const w = (WIDTH - 96 - gap * 3) / 4;
-  const bodies = items.map(([, it]) => wrap(it.text, w - 52, 14));
-  const titles = items.map(([, it]) => wrap(it.title, w - 48, 16));
-  const maxLines = Math.max(...bodies.map((b) => b.length));
-  const maxTitle = Math.max(...titles.map((t) => t.length));
-  const h = 24 + 56 + 22 + maxTitle * 21 + 8 + maxLines * 22 + 30;
-  const y = top + 28;
-  let cards = '';
-  items.forEach(([icon], i) => {
-    const x = 48 + i * (w + gap);
-    let card = chip(x, y, w, h);
-    card += miniChip(x + 20 + 22 + 6, y + 30 + 22, icon);
-    card += `<text x="${n(x + w - 26)}" y="${n(y + 34)}" text-anchor="end" font-family="${MONO}" font-size="12" letter-spacing="1.6" fill="${C.trace}">0${i + 1}</text>`;
-    const [t, th] = textBlock(titles[i], { x: x + 20, y: y + 112, size: 16, lineHeight: 1.3, fill: C.text, weight: 650 });
-    const [b] = textBlock(bodies[i], { x: x + 20, y: y + 112 + th + 6, size: 14, lineHeight: 1.55 });
-    card += t + b;
-    cards += rise(card, i + 1);
-  });
-  const H = y + h + 48;
-  const desc = items.map(([, it]) => `${it.title}: ${it.text}`).join(' ');
-  return svgDoc(H, s.title, `${s.intro} ${desc}`, board(H, head + cards));
+/** A small chip with pins holding an icon: powers on, then its frame glows like a hovered card on the site. */
+function iconArt(icon, step, { accent = false } = {}) {
+  const S = 64;
+  const c = S / 2;
+  const frame = chamfer(c - 22 + 0.5, c - 22 + 0.5, 43, 43, 10);
+  const body =
+    `<g class="power" style="animation-delay:${step * STAGGER}ms">${miniChip(c, c, icon, { accent })}` +
+    `<path class="glow-frame" style="animation-delay:${step * 400}ms" d="${frame}" fill="none" stroke="${C.accent}" stroke-width="1.5"/></g>`;
+  return art(S, S, body);
 }
 
-function technologies() {
-  const t = TEXT.technologies;
-  const [head, top] = heading(t.title, t.intro);
-  const labelW = 200;
-  const tagH = 28;
-  const gap = 8;
-  const right = WIDTH - 48;
-  let y = top + 24;
-  let rows = `<path d="M48 ${y}H${right}" stroke="${C.border}"/>`;
-  let row = 0;
-  for (const group of SITE.technologies) {
-    const label = t.groups[group.id].toUpperCase();
-    let x = 48 + labelW;
-    let rowY = y + 14;
-    let tags = '';
-    for (const item of group.items) {
-      const w = Math.max(66, textWidth(item, 13, true) + 22);
-      if (x + w > right) {
-        x = 48 + labelW;
-        rowY += tagH + gap;
-      }
-      tags += `<path d="${chamfer(x + 0.5, rowY + 0.5, w - 1, tagH - 1, 6)}" fill="${C.bgAlt}" stroke="${C.borderStrong}"/>`;
-      tags += `<text x="${n(x + w / 2)}" y="${n(rowY + 18.5)}" text-anchor="middle" font-family="${MONO}" font-size="13" fill="${C.text}">${esc(item)}</text>`;
-      x += w + gap;
-    }
-    const rowH = rowY + tagH + 14 - y;
-    const [labelText] = textBlock(wrapMono(label, labelW - 20, 12, 1.5), { x: 48, y: y + 32, size: 12, lineHeight: 1.35, family: MONO });
-    y += rowH;
-    rows += rise(labelText.replace('<text ', '<text letter-spacing="1.5" ') + tags + `<path d="M48 ${n(y)}H${right}" stroke="${C.border}"/>`, ++row);
-  }
-  const H = y + 48;
-  const desc = SITE.technologies.map((g) => `${t.groups[g.id]}: ${g.items.join(', ')}.`).join(' ');
-  return svgDoc(H, t.title, `${t.intro} ${desc}`, board(H, head + rows));
-}
-
-function approach() {
-  const a = TEXT.approach;
-  const items = [
-    ['secure', a.items.secure],
-    ['automated', a.items.automated],
-    ['lasting', a.items.lasting],
-  ];
-  const [head, top] = heading(a.title);
-  const colW = (WIDTH - 96) / 3;
-  const cy = top + 60;
-  const centres = items.map((_, i) => 48 + colW * i + colW / 2);
-  // The trace that links the three chips and the current flowing along it (.principles::after): a bright
-  // segment 18% of the trace long, moved from its start to its end and faded in and out.
-  const x0 = centres[0] + 30;
-  const len = centres[2] - 30 - x0;
+/** A trace between sections: pads at both ends, vias, and the site's current flowing along it. */
+function dividerArt() {
+  const H = 24;
+  const y = H / 2;
+  const x0 = 24;
+  const x1 = WIDTH - 24;
+  const len = x1 - x0;
   const seg = len * 0.18;
-  let out =
+  const vias = [0.25, 0.5, 0.75].map((f) => `<circle cx="${n(x0 + len * f)}" cy="${y}" r="3" fill="none" stroke="${C.traceDim}" stroke-width="1.5"/>`).join('');
+  const body =
     `<linearGradient id="current"><stop offset="0" stop-color="${C.accent}" stop-opacity="0"/><stop offset=".5" stop-color="${C.accent}"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></linearGradient>` +
-    `<path d="M${n(x0)} ${cy}H${n(x0 + len)}" stroke="${C.traceDim}" stroke-width="2"/>` +
-    `<rect class="flow" style="--d:${n(len - seg)}px" x="${n(x0)}" y="${cy - 1.5}" width="${n(seg)}" height="3" fill="url(#current)"/>`;
-  let maxH = 0;
-  items.forEach(([icon, it], i) => {
-    const cx = centres[i];
-    const [title] = textBlock([it.title], { x: cx, y: cy + 62, size: 16, fill: C.text, weight: 650, anchor: 'middle' });
-    const [text, th] = textBlock(wrap(it.text, colW - 40, 14), { x: cx, y: cy + 88, size: 14, anchor: 'middle' });
-    out += rise(miniChip(cx, cy, icon) + title + text, i + 1);
-    maxH = Math.max(maxH, 88 + th);
-  });
-  const H = cy + maxH + 40;
-  const desc = items.map(([, it]) => `${it.title}: ${it.text}`).join(' ');
-  return svgDoc(H, a.title, desc, board(H, head + out));
+    `<path d="M${x0} ${y}H${x1}" stroke="${C.traceDim}" stroke-width="2"/>${vias}` +
+    `<circle cx="${x0}" cy="${y}" r="4.5" fill="${C.trace}"/><circle cx="${x1}" cy="${y}" r="4.5" fill="${C.trace}"/>` +
+    `<rect class="flow" style="--d:${n(len - seg)}px" x="${x0}" y="${y - 1.5}" width="${n(seg)}" height="3" fill="url(#current)"/>`;
+  return art(WIDTH, H, body);
 }
 
-function projects() {
-  const p = TEXT.projects;
-  const [head, top] = heading(p.title, p.intro);
-  const cards = [
-    ['bolt', 'BlockStorm', p.blockstorm.text],
-    ['agents', 'Dispatch', 'A platform for coding agents: each agent session runs in its own rootless container, started and followed from the browser.'],
-    ['web', 'StormSolutions Web', 'Our landing page: a static, bilingual site served by a zero-dependency Node.js server in one locked-down container, with no browser JavaScript.'],
-  ];
-  let y = top + 28;
-  let out = '';
-  const w = WIDTH - 96;
-  cards.forEach(([icon, name, text], i) => {
-    const lines = wrap(text, w - 140, 15);
-    const h = Math.max(112, 52 + lines.length * 23 + 18);
-    const [b] = textBlock(lines, { x: 48 + 104, y: y + 70, size: 15 });
-    out += rise(
-      chip(48, y, w, h) +
-        miniChip(48 + 56, y + h / 2, icon, { accent: i === 0 }) +
-        `<text x="${48 + 104}" y="${n(y + 44)}" font-family="${SANS}" font-size="19" font-weight="700" fill="${C.text}">${esc(name)}</text>` +
-        b,
-      i + 1,
-    );
-    y += h + 16;
-  });
-  const H = y + 32;
-  const desc = cards.map(([, name, text]) => `${name}: ${text}`).join(' ');
-  return svgDoc(H, p.title, `${p.intro} ${desc}`, board(H, head + out));
-}
-
-function stats(data) {
-  const biggest = Object.entries(data.kinds).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const tiles = [['Projects', data.projects], ...biggest, ['Languages', data.language_count], ['Public forks', data.forks.length]];
-  const [head, top] = heading('By the numbers', `A snapshot of the code we write and run, ${data.date}.`);
-  const gap = 12;
-  const tw = (WIDTH - 96 - gap * (tiles.length - 1)) / tiles.length;
-  const ty = top + 24;
-  let out = '';
-  tiles.forEach(([label, value], i) => {
-    const x = 48 + i * (tw + gap);
-    const [labelText] = textBlock(wrapMono(label.toUpperCase(), tw - 30, 11.5, 1.1), { x: x + 16, y: ty + 70, size: 11.5, lineHeight: 1.35, fill: C.trace, family: MONO });
-    out += rise(
-      chip(x, ty, tw, 104, { cut: 12 }) +
-        `<text x="${n(x + 18)}" y="${n(ty + 48)}" font-family="${SANS}" font-size="32" font-weight="750" fill="${C.text}">${value}</text>` +
-        labelText.replace('<text ', '<text letter-spacing="1.1" '),
-      i + 1,
-    );
-  });
-
-  // Language share: a 100% stacked bar with 2px surface gaps, rounded only at the two ends.
-  const by = ty + 104 + 52;
-  let share = `<text x="48" y="${by - 14}" font-family="${MONO}" font-size="12" letter-spacing="1.5" fill="${C.muted}">FIRST-PARTY CODE BY LANGUAGE</text>`;
-  const bw = WIDTH - 96;
+/** The language share: a 100% stacked bar whose segments grow in, one after another. */
+function languagesArt(data) {
+  const H = 14;
   const total = data.languages.reduce((a, s) => a + s.bytes, 0);
-  let x = 48;
+  let x = 0;
   let segs = '';
   data.languages.forEach((s, i) => {
-    s.colour = s.name === 'Other' ? OTHER : SERIES[i];
-    const w = (bw * s.bytes) / total;
-    segs += `<rect x="${n(x)}" y="${by}" width="${n(Math.max(w - 2, 1))}" height="12" fill="${s.colour}"/>`;
+    const w = (WIDTH * s.bytes) / total;
+    segs += `<rect class="grow" style="animation-delay:${i * STAGGER}ms" x="${n(x)}" y="1" width="${n(Math.max(w - 2, 1))}" height="12" fill="${s.colour}"/>`;
     x += w;
   });
-  share += `<clipPath id="bar"><rect x="48" y="${by}" width="${bw}" height="12" rx="4"/></clipPath><g clip-path="url(#bar)">${segs}</g>`;
-  let lx = 48;
-  const ly = by + 42;
-  for (const s of data.languages) {
-    const label = `${s.name} ${s.percent.toFixed(1)}%`;
-    share += `<rect x="${n(lx)}" y="${ly - 10}" width="10" height="10" rx="2" fill="${s.colour}"/>`;
-    share += `<text x="${n(lx + 16)}" y="${ly}" font-family="${SANS}" font-size="14" fill="${C.text}">${esc(s.name)} <tspan fill="${C.muted}">${s.percent.toFixed(1)}%</tspan></text>`;
-    lx += 16 + textWidth(label, 14) + 26;
-  }
-  let note = `Language bytes from GitHub across ${data.projects - data.without_code} first-party repositories, forks and archives excluded`;
-  if (data.without_code) note += ` (${data.without_code} more ${data.without_code === 1 ? 'has' : 'have'} no language data yet)`;
-  const [noteText, noteH] = textBlock(wrap(`${note}.`, WIDTH - 120, 12.5), { x: 48, y: ly + 36, size: 12.5, lineHeight: 1.5 });
-  out += rise(share + noteText, tiles.length + 1);
-  const H = ly + 36 + noteH + 28;
   const shares = data.languages.map((s) => `${s.name} ${s.percent.toFixed(1)}%`).join(', ');
-  const tilesText = tiles.map(([k, v]) => `${v} ${k.startsWith('Minecraft') ? k : k.toLowerCase()}`).join(', ');
-  return [svgDoc(H, `StormSolutions by the numbers, ${data.date}`, `${tilesText}. First-party code by language: ${shares}.`, board(H, head + out)), tilesText, shares];
+  return art(WIDTH, H, `<clipPath id="bar"><rect x="0" y="1" width="${WIDTH}" height="12" rx="4"/></clipPath><g clip-path="url(#bar)">${segs}</g>`, `First-party code by language: ${shares}`);
 }
 
-/**
- * The links under the projects panel, drawn like the site's project button (.btn.chip with an arrow).
- * GitHub links only whole images, so each button is its own image inside a link in the README.
- */
-const BUTTONS = [
-  ['button-blockstorm.svg', 'Visit blockstorm.hu', true],
-  ['button-github.svg', 'BlockStorm on GitHub', false],
-  ['button-forks.svg', 'Our open-source forks', false],
+const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2.5" fill="${colour}"/></svg>\n`;
+
+// ------------------------------------------------------------------ README (real text)
+
+/** Every technology links to its official site (all checked on 2026-12-17). */
+const TECH_LINKS = {
+  Java: 'https://openjdk.org/',
+  TypeScript: 'https://www.typescriptlang.org/',
+  Rust: 'https://www.rust-lang.org/',
+  Python: 'https://www.python.org/',
+  Purpur: 'https://purpurmc.org/',
+  Folia: 'https://papermc.io/software/folia',
+  Paper: 'https://papermc.io/software/paper',
+  Carbon: 'https://refinedev.xyz/',
+  Velocity: 'https://papermc.io/software/velocity',
+  PacketEvents: 'https://github.com/retrooper/packetevents',
+  'Node.js': 'https://nodejs.org/',
+  Fastify: 'https://fastify.dev/',
+  React: 'https://react.dev/',
+  Angular: 'https://angular.dev/',
+  Vite: 'https://vite.dev/',
+  Axum: 'https://github.com/tokio-rs/axum',
+  WebRTC: 'https://webrtc.org/',
+  'discord.js': 'https://discord.js.org/',
+  MySQL: 'https://www.mysql.com/',
+  MariaDB: 'https://mariadb.org/',
+  Redis: 'https://redis.io/',
+  SQLite: 'https://sqlite.org/',
+  Gradle: 'https://gradle.org/',
+  Maven: 'https://maven.apache.org/',
+  Docker: 'https://www.docker.com/',
+  'GitHub Actions': 'https://github.com/features/actions',
+  Reposilite: 'https://reposilite.com/',
+  Ansible: 'https://www.ansible.com/',
+  Pelican: 'https://pelican.dev/',
+  Calagopus: 'https://calagopus.com/',
+  Nginx: 'https://nginx.org/',
+  WireGuard: 'https://www.wireguard.com/',
+  nftables: 'https://netfilter.org/projects/nftables/',
+  Restic: 'https://restic.net/',
+  Zabbix: 'https://www.zabbix.com/',
+  Cloudflare: 'https://www.cloudflare.com/',
+  "Let's Encrypt": 'https://letsencrypt.org/',
+  Debian: 'https://www.debian.org/',
+};
+
+const PROJECTS = [
+  {
+    icon: 'bolt',
+    name: 'BlockStorm',
+    url: SITE.links.blockstorm,
+    text: TEXT.projects.blockstorm.text,
+    links: [
+      ['blockstorm.hu', SITE.links.blockstorm],
+      ['BlockStorm on GitHub', 'https://github.com/BlockStormHU'],
+      ['Our open-source forks', 'https://github.com/BlockStormHU?q=fork'],
+    ],
+  },
+  {
+    icon: 'agents',
+    name: 'Dispatch',
+    text: 'A platform for coding agents: each agent session runs in its own rootless container, started and followed from the browser.',
+  },
+  {
+    icon: 'web',
+    name: 'StormSolutions Web',
+    text: 'Our landing page: a static, bilingual site served by a zero-dependency Node.js server in one locked-down container, with no browser JavaScript.',
+  },
 ];
 
-function button(label, primary) {
-  const H = 44;
-  // Bold text runs about 8% wider than textWidth's estimate; then the arrow and the padding.
-  const W = Math.round(textWidth(label, 14) * 1.08 + 18 + 14 + 16 + 18);
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">` +
-    `<path d="${chamfer(0.5, 0.5, W - 1, H - 1, 10)}" fill="${C.bg}" stroke="${primary ? C.accent : C.borderStrong}"/>` +
-    `<text x="18" y="27.5" font-family="${SANS}" font-size="14" font-weight="700" fill="${C.text}">${esc(label)}</text>` +
-    `<svg x="${W - 34}" y="14" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${C.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS.external}</svg>` +
-    '</svg>\n'
-  );
+function readme(data) {
+  const T = TEXT;
+  const divider = '<img src="assets/divider.svg" width="100%" alt="">';
+  const biggest = Object.entries(data.kinds).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const tiles = [['Projects', data.projects], ...biggest, ['Languages', data.language_count], ['Public forks', data.forks.length]];
+  const legend = data.languages
+    .map((s, i) => `<img src="assets/swatch-${i}.svg" width="12" height="12" alt=""> ${esc(s.name === 'Other' ? `Other (${s.includes.join(', ')})` : s.name)} <b>${s.percent.toFixed(1)}%</b>`)
+    .join(' &nbsp; ');
+  let note = `Language bytes from GitHub across ${data.projects - data.without_code} first-party repositories in this organization and in BlockStormHU, forks and archives excluded`;
+  if (data.without_code) note += ` (${data.without_code} more ${data.without_code === 1 ? 'has' : 'have'} no language data yet)`;
+
+  const services = ['operations', 'development', 'infrastructure', 'openSource'];
+  const principles = ['secure', 'automated', 'lasting'];
+  const techRows = SITE.technologies
+    .map((g) => {
+      const tags = g.items.map((item) => `<a href="${TECH_LINKS[item]}"><code>${esc(item)}</code></a>`).join(' ');
+      return `<tr><td width="200"><sub><b>${esc(T.technologies.groups[g.id].toUpperCase())}</b></sub></td><td>${tags}</td></tr>`;
+    })
+    .join('\n');
+
+  return [
+    '<!-- Generated by scripts/profile.mjs from the StormSolutions landing page: edit the script, not this file. -->',
+    '',
+    '<div align="center">',
+    '',
+    '<img src="assets/hero.svg" width="100%" alt="The StormSolutions logo: a circuit chip with a lightning bolt">',
+    '',
+    `<h1>We design it, build it and <a href="#what-we-do">keep it running</a>.</h1>`,
+    '',
+    `<p>${esc(T.hero.lead)}</p>`,
+    '',
+    '</div>',
+    '',
+    divider,
+    '',
+    '## By the numbers',
+    '',
+    `A snapshot of the code we write and run, ${data.date}.`,
+    '',
+    '<table><tr>',
+    ...tiles.map(([label, value]) => `<td align="center" width="${Math.floor(100 / tiles.length)}%"><h3>${value}</h3><sub>${esc(label.toUpperCase())}</sub></td>`),
+    '</tr></table>',
+    '',
+    '<img src="assets/languages.svg" width="100%" alt="">',
+    '',
+    legend,
+    '',
+    `<sub>${esc(note)}. Regenerated by <code>node scripts/profile.mjs</code>.</sub>`,
+    '',
+    divider,
+    '',
+    `## ${T.services.title}`,
+    '',
+    T.services.intro,
+    '',
+    '<table><tr>',
+    ...services.map((key, i) => {
+      const it = T.services.items[key];
+      return `<td valign="top" width="25%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><br><sub><code>0${i + 1}</code></sub><p>${esc(it.text)}</p></td>`;
+    }),
+    '</tr></table>',
+    '',
+    divider,
+    '',
+    `## ${T.projects.title}`,
+    '',
+    T.projects.intro,
+    '',
+    '<table>',
+    ...PROJECTS.map((p) => {
+      const name = p.url ? `<a href="${p.url}">${esc(p.name)}</a>` : esc(p.name);
+      const links = p.links ? `<p>${p.links.map(([label, url]) => `<a href="${url}"><b>${esc(label)} ↗</b></a>`).join(' &nbsp;·&nbsp; ')}</p>` : '';
+      return `<tr><td width="72" align="center"><img src="assets/icon-${p.icon}.svg" width="56" height="56" alt=""></td><td><h3>${name}</h3><p>${esc(p.text)}</p>${links}</td></tr>`;
+    }),
+    '</table>',
+    '',
+    divider,
+    '',
+    `## ${T.technologies.title}`,
+    '',
+    T.technologies.intro,
+    '',
+    '<table>',
+    techRows,
+    '</table>',
+    '',
+    divider,
+    '',
+    `## ${T.approach.title}`,
+    '',
+    '<table><tr>',
+    ...principles.map((key) => {
+      const it = T.approach.items[key];
+      return `<td align="center" valign="top" width="33%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><p>${esc(it.text)}</p></td>`;
+    }),
+    '</tr></table>',
+    '',
+  ].join('\n');
 }
 
-// ------------------------------------------------------------------ README
-
-function statsBlock(data, tilesText, shares) {
-  return `<img src="assets/stats.svg" width="100%" alt="${esc(`StormSolutions by the numbers: ${tilesText}. First-party code by language: ${shares}.`)}">`;
-}
-
-function updateReadme(block) {
-  const start = '<!-- stats:start (written by scripts/profile.mjs) -->';
-  const end = '<!-- stats:end -->';
-  const text = readFileSync(README, 'utf8');
-  const [head, rest] = text.split(start);
-  if (rest === undefined) throw new Error(`README has no "${start}" marker`);
-  const tail = rest.split(end)[1];
-  writeFileSync(README, `${head}${start}\n${block}\n${end}${tail}`);
-}
+// ------------------------------------------------------------------ write
 
 const data = collect();
+data.languages.forEach((s, i) => (s.colour = s.name === 'Other' ? OTHER : SERIES[i]));
+rmSync(ASSETS, { recursive: true, force: true });
 mkdirSync(ASSETS, { recursive: true });
-const [statsSvg, tilesText, shares] = stats(data);
 const files = {
-  'hero.svg': hero(),
-  'stats.svg': statsSvg,
-  'what-we-do.svg': services(),
-  'technologies.svg': technologies(),
-  'how-we-work.svg': approach(),
-  'projects.svg': projects(),
-  ...Object.fromEntries(BUTTONS.map(([file, label, primary]) => [file, button(label, primary)])),
+  'hero.svg': heroArt(),
+  'divider.svg': dividerArt(),
+  'languages.svg': languagesArt(data),
+  ...Object.fromEntries(data.languages.map((s, i) => [`swatch-${i}.svg`, swatchArt(s.colour)])),
+  ...Object.fromEntries(['operations', 'development', 'infrastructure', 'openSource'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
+  ...Object.fromEntries(['secure', 'automated', 'lasting'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
+  ...Object.fromEntries(PROJECTS.map((p, i) => [`icon-${p.icon}.svg`, iconArt(p.icon, i + 1, { accent: i === 0 })])),
 };
 for (const [name, svg] of Object.entries(files)) writeFileSync(join(ASSETS, name), svg);
-writeFileSync(join(ASSETS, 'stats.json'), `${JSON.stringify(data, null, 2)}\n`);
-updateReadme(statsBlock(data, tilesText, shares));
-console.log(`wrote ${Object.keys(files).join(', ')} and stats.json; ${data.projects} projects`);
+writeFileSync(join(ASSETS, 'stats.json'), `${JSON.stringify({ ...data, languages: data.languages.map(({ colour, ...s }) => s) }, null, 2)}\n`);
+writeFileSync(README, readme(data));
+console.log(`wrote README.md and ${Object.keys(files).length} images; ${data.projects} projects`);

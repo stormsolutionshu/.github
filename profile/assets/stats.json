@@ -19,32 +19,27 @@
     {
       "name": "Java",
       "bytes": 5575625,
-      "percent": 59.3,
-      "colour": "#338ced"
+      "percent": 59.3
     },
     {
       "name": "TypeScript",
       "bytes": 2579592,
-      "percent": 27.4,
-      "colour": "#e76624"
+      "percent": 27.4
     },
     {
       "name": "Python",
       "bytes": 397398,
-      "percent": 4.2,
-      "colour": "#00a888"
+      "percent": 4.2
     },
     {
       "name": "JavaScript",
       "bytes": 259251,
-      "percent": 2.8,
-      "colour": "#d28e05"
+      "percent": 2.8
     },
     {
       "name": "CSS",
       "bytes": 241618,
-      "percent": 2.6,
-      "colour": "#e24d8b"
+      "percent": 2.6
     },
     {
       "name": "Other",
@@ -58,8 +53,7 @@
         "Kotlin",
         "PLpgSQL"
       ],
-      "percent": 3.7,
-      "colour": "#5f7089"
+      "percent": 3.7
     }
   ],
   "language_count": 12,
