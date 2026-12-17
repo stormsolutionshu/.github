@@ -10,16 +10,8 @@
 
 <img src="assets/projects.svg" width="100%" alt="Projects. BlockStorm: a Minecraft network whose plugins, web services and infrastructure are built and run by our team. Dispatch: a platform for coding agents, each session in its own rootless container. StormSolutions Web: our landing page, a static bilingual site served by a zero-dependency Node.js server.">
 
-<p align="center">
-  <a href="https://blockstorm.hu"><b>blockstorm.hu</b></a> ·
-  <a href="https://github.com/BlockStormHU"><b>BlockStorm on GitHub</b></a> ·
-  <a href="https://github.com/BlockStormHU?q=fork"><b>Our open-source forks</b></a>
-</p>
+<p align="center"><a href="https://blockstorm.hu"><img src="assets/button-blockstorm.svg" height="44" alt="Visit blockstorm.hu"></a>&nbsp;<a href="https://github.com/BlockStormHU"><img src="assets/button-github.svg" height="44" alt="BlockStorm on GitHub"></a>&nbsp;<a href="https://github.com/BlockStormHU?q=fork"><img src="assets/button-forks.svg" height="44" alt="Our open-source forks"></a></p>
 
 <img src="assets/technologies.svg" width="100%" alt="What we build with. Languages: Java, TypeScript, Rust, Python. Minecraft platform: Purpur, Folia, Paper, Carbon, Velocity, PacketEvents. Web and applications: Node.js, Fastify, React, Angular, Vite, Axum, WebRTC, discord.js. Data stores: MySQL, MariaDB, Redis, SQLite. Build and CI/CD: Gradle, Maven, Docker, GitHub Actions, Reposilite. Infrastructure and operations: Ansible, Pelican, Calagopus, Nginx, WireGuard, nftables, Restic, Zabbix, Cloudflare, Let's Encrypt, Debian.">
 
 <img src="assets/how-we-work.svg" width="100%" alt="How we work. Secure by default: services run with the least privilege they need, and changes are reviewed before they ship. Automation first: builds, tests and deployments are automated, so every release is repeatable and predictable. Built to last: we prefer simple, well-documented systems we can maintain for years over quick fixes.">
-
-<p align="center"><sub>Found a security problem? Please report it privately: <a href="https://github.com/stormsolutionshu/.github/blob/main/SECURITY.md">security policy</a></sub></p>
-
-<img src="assets/footer.svg" width="100%" alt="© 2026 StormSolutions">

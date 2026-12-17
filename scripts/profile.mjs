@@ -429,34 +429,23 @@ function projects() {
   const p = TEXT.projects;
   const [head, top] = heading(p.title, p.intro);
   const cards = [
-    ['bolt', 'BlockStorm', p.blockstorm.text, 'blockstorm.hu', 'github.com/BlockStormHU'],
-    ['agents', 'Dispatch', 'A platform for coding agents: each agent session runs in its own rootless container, started and followed from the browser.', null, null],
-    ['web', 'StormSolutions Web', 'Our landing page: a static, bilingual site served by a zero-dependency Node.js server in one locked-down container, with no browser JavaScript.', null, null],
+    ['bolt', 'BlockStorm', p.blockstorm.text],
+    ['agents', 'Dispatch', 'A platform for coding agents: each agent session runs in its own rootless container, started and followed from the browser.'],
+    ['web', 'StormSolutions Web', 'Our landing page: a static, bilingual site served by a zero-dependency Node.js server in one locked-down container, with no browser JavaScript.'],
   ];
   let y = top + 28;
   let out = '';
   const w = WIDTH - 96;
-  for (const [icon, name, text, link1, link2] of cards) {
-    const lines = wrap(text, link1 ? w - 410 : w - 140, 15);
+  cards.forEach(([icon, name, text], i) => {
+    const lines = wrap(text, w - 140, 15);
     const h = Math.max(112, 52 + lines.length * 23 + 18);
     out += chip(48, y, w, h);
-    out += miniChip(48 + 56, y + h / 2, icon, { accent: Boolean(link1) });
+    out += miniChip(48 + 56, y + h / 2, icon, { accent: i === 0 });
     out += `<text x="${48 + 104}" y="${n(y + 44)}" font-family="${SANS}" font-size="19" font-weight="700" fill="${C.text}">${esc(name)}</text>`;
     const [b] = textBlock(lines, { x: 48 + 104, y: y + 70, size: 15 });
     out += b;
-    if (link1) {
-      const links = [link1, link2];
-      links.forEach((label, i) => {
-        const bw = 240;
-        const bx = 48 + w - 36 - bw;
-        const by = y + h / 2 - 40 + i * 44;
-        out += `<path d="${chamfer(bx + 0.5, by + 0.5, bw - 1, 35, 9)}" fill="${C.bgAlt}" stroke="${i === 0 ? C.accent : C.borderStrong}"/>`;
-        out += `<text x="${bx + 18}" y="${by + 23}" font-family="${SANS}" font-size="13" font-weight="650" fill="${C.text}">${esc(label)}</text>`;
-        out += `<svg x="${bx + bw - 32}" y="${by + 10}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${C.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS.external}</svg>`;
-      });
-    }
     y += h + 16;
-  }
+  });
   const H = y + 32;
   const desc = cards.map(([, name, text]) => `${name}: ${text}`).join(' ');
   return svgDoc(H, p.title, `${p.intro} ${desc}`, board(H, head + out));
@@ -510,18 +499,27 @@ function stats(data) {
   return [svgDoc(H, `StormSolutions by the numbers, ${data.date}`, `${tilesText}. First-party code by language: ${shares}.`, board(H, head + out)), tilesText, shares];
 }
 
-function footer() {
-  const H = 76;
-  const year = new Date().getFullYear();
-  // The site's footer: a row of pins along the top edge, the logo and the copyright line.
-  let pins = '';
-  for (let x = 40; x < WIDTH - 40; x += 7) pins += `<rect x="${x}" y="14" width="3" height="6"/>`;
-  const body =
-    board(H) +
-    `<g fill="${C.trace}" opacity="0.55">${pins}</g>` +
-    logoSvg({ id: 'footer-logo' }).replace('<svg ', `<svg x="${WIDTH / 2 - 92}" y="32" width="26" height="26" `) +
-    `<text x="${WIDTH / 2 - 56}" y="50" font-family="${SANS}" font-size="13" fill="${C.muted}">© ${year} StormSolutions</text>`;
-  return svgDoc(H, `© ${year} StormSolutions`, `© ${year} StormSolutions`, body);
+/**
+ * The links under the projects panel, drawn like the site's project button (.btn.chip with an arrow).
+ * GitHub links only whole images, so each button is its own image inside a link in the README.
+ */
+const BUTTONS = [
+  ['button-blockstorm.svg', 'Visit blockstorm.hu', true],
+  ['button-github.svg', 'BlockStorm on GitHub', false],
+  ['button-forks.svg', 'Our open-source forks', false],
+];
+
+function button(label, primary) {
+  const H = 44;
+  // Bold text runs about 8% wider than textWidth's estimate; then the arrow and the padding.
+  const W = Math.round(textWidth(label, 14) * 1.08 + 18 + 14 + 16 + 18);
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">` +
+    `<path d="${chamfer(0.5, 0.5, W - 1, H - 1, 10)}" fill="${C.bg}" stroke="${primary ? C.accent : C.borderStrong}"/>` +
+    `<text x="18" y="27.5" font-family="${SANS}" font-size="14" font-weight="700" fill="${C.text}">${esc(label)}</text>` +
+    `<svg x="${W - 34}" y="14" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${C.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS.external}</svg>` +
+    '</svg>\n'
+  );
 }
 
 // ------------------------------------------------------------------ README
@@ -550,7 +548,7 @@ const files = {
   'technologies.svg': technologies(),
   'how-we-work.svg': approach(),
   'projects.svg': projects(),
-  'footer.svg': footer(),
+  ...Object.fromEntries(BUTTONS.map(([file, label, primary]) => [file, button(label, primary)])),
 };
 for (const [name, svg] of Object.entries(files)) writeFileSync(join(ASSETS, name), svg);
 writeFileSync(join(ASSETS, 'stats.json'), `${JSON.stringify(data, null, 2)}\n`);
