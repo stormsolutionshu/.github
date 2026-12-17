@@ -4,7 +4,6 @@
   "kinds": {
     "Minecraft plugins": 9,
     "Web apps": 6,
-    "Panel extensions": 4,
     "Discord bots": 1,
     "Infrastructure": 1
   },
@@ -19,22 +18,22 @@
     {
       "name": "Java",
       "bytes": 5575625,
-      "percent": 59.3
+      "percent": 59
     },
     {
       "name": "TypeScript",
       "bytes": 2579592,
-      "percent": 27.4
+      "percent": 27.3
     },
     {
       "name": "Python",
-      "bytes": 397398,
-      "percent": 4.2
+      "bytes": 450883,
+      "percent": 4.8
     },
     {
       "name": "JavaScript",
-      "bytes": 259251,
-      "percent": 2.8
+      "bytes": 259622,
+      "percent": 2.7
     },
     {
       "name": "CSS",
@@ -43,7 +42,7 @@
     },
     {
       "name": "Other",
-      "bytes": 348557,
+      "bytes": 349336,
       "includes": [
         "Shell",
         "Jinja",
