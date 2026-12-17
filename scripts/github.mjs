@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 /** The organizations the profile counts. */
 export const ORGS = ['stormsolutionshu', 'blockstormhu'];
 
-/** The most repositories one listing may return; reaching it fails rather than silently counting fewer. */
+/** A sanity bound on one listing: reaching it fails rather than reading without end. */
 const LIMIT = 1000;
 
 /** Runs `gh` against `org` and parses its JSON output. */
@@ -30,12 +30,27 @@ export function ghJson(org, ...args) {
   }
 }
 
-/** Every repository of `org`, with the fields the profile and the leak check use. */
+/**
+ * Every repository of `org`, with the fields the profile and the leak check use. Read from the REST listing, whose
+ * entries carry the topics too (Metadata: read is enough).
+ *
+ * @returns {{ name: string, description: string, fork: boolean, archived: boolean, private: boolean, topics: string[] }[]}
+ */
 export function listRepos(org) {
-  const repos = ghJson(org, 'repo', 'list', org, '--limit', String(LIMIT), '--json', 'name,description,isFork,isArchived,visibility');
+  const pages = ghJson(org, 'api', '--paginate', '--slurp', `orgs/${org}/repos?type=all&per_page=100`);
+  if (!Array.isArray(pages) || !pages.every(Array.isArray)) throw new Error(`a GitHub request for ${org} returned an unexpected answer`);
+  const repos = pages.flat().map((r) => ({
+    name: String(r.name),
+    description: String(r.description ?? ''),
+    fork: Boolean(r.fork),
+    archived: Boolean(r.archived),
+    // Internal repositories are not public either.
+    private: Boolean(r.private) || r.visibility !== 'public',
+    topics: Array.isArray(r.topics) ? r.topics.map(String) : [],
+  }));
   if (repos.length >= LIMIT) throw new Error(`${org} has ${LIMIT} or more repositories: raise LIMIT in scripts/github.mjs`);
   return repos;
 }
 
 /** The repositories nobody outside may see, for the leak check: never written anywhere. */
-export const secretRepos = (repos) => repos.filter((r) => r.visibility !== 'PUBLIC').map((r) => ({ name: r.name, description: r.description ?? '' }));
+export const secretRepos = (repos) => repos.filter((r) => r.private).map((r) => ({ name: r.name, description: r.description }));
