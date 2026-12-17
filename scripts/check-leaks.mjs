@@ -1,52 +1,50 @@
 #!/usr/bin/env node
 /**
- * Checks everything under profile/ before it is published, and exits with 1 on any finding:
- * - only the files the generator makes (or the committed logos), of the expected types and at most 1 MiB each;
- * - no file name or content containing the name or the description of a private repository.
+ * Checks the repository before the profile is published, and exits with 1 on any finding:
+ * - every file under profile/: only the files the profile has (ALLOWED), regular files of at most 1 MiB each;
+ * - every file under profile/ and every file git tracks: no name or content containing the name or the
+ *   description of a private repository.
  *
  * The workflow runs it in both jobs, last in the one that commits, which never runs code from outside this
- * repository, so what it checks is exactly what gets published. Findings name the file, never the value.
+ * repository, so what it checks is exactly what gets published. Findings name the file, never the value, and
+ * withhold the file's name when the name itself leaks.
  *
  *   node scripts/check-leaks.mjs
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ORGS, listRepos, secretRepos } from './github.mjs';
-import { findLeaks } from './leaks.mjs';
+import { checkFiles } from './leaks.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PROFILE = join(ROOT, 'profile');
-const MAX_BYTES = 1024 * 1024;
-const ALLOWED = [
-  /^profile\/README\.md$/,
-  /^profile\/assets\/[A-Za-z0-9-]+\.svg$/,
-  /^profile\/assets\/stats\.json$/,
-  /^profile\/assets\/badges\/[a-z0-9-]+\.svg$/,
-  /^profile\/logos\/[a-z0-9-]+\.(svg|png)$/,
-];
-const TEXT = /\.(md|svg|json)$/;
 
+/** Every entry under `dir` but directories; `file` is false for a link or anything else that is not a file. */
 const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const path = join(dir, e.name);
     if (e.isDirectory()) return walk(path);
-    return [{ path, file: e.isFile() }];
+    return [{ path: relative(ROOT, path), file: e.isFile() }];
   });
 
-const problems = [];
-const texts = {};
-for (const { path, file } of walk(PROFILE)) {
-  const name = relative(ROOT, path);
-  if (!file || !ALLOWED.some((re) => re.test(name))) {
-    problems.push(`${name.split('/').slice(0, 2).join('/')}/…: a file the profile does not have`);
-    continue;
+/** Every file git tracks that is still there, by its path relative to the repository root. */
+function tracked() {
+  let out;
+  try {
+    out = execFileSync('git', ['-C', ROOT, 'ls-files', '-z'], { encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch {
+    throw new Error('could not list the tracked files');
   }
-  if (statSync(path).size > MAX_BYTES) problems.push(`${name}: larger than ${MAX_BYTES} bytes`);
-  // Text as UTF-8; anything else (a PNG) byte for byte, so its text chunks are checked too.
-  texts[name] = readFileSync(path, TEXT.test(name) ? 'utf8' : 'latin1');
-  texts[`${name} (file name)`] = name;
+  return out.split('\0').flatMap((path) => {
+    if (!path) return [];
+    try {
+      return [{ path, file: lstatSync(join(ROOT, path)).isFile() }];
+    } catch {
+      return []; // deleted in the working tree: nothing to publish
+    }
+  });
 }
 
 const secret = ORGS.flatMap((org) => {
@@ -55,7 +53,20 @@ const secret = ORGS.flatMap((org) => {
   if (repos.length === 0) throw new Error(`no private repository visible in ${org}: check the App's installation`);
   return repos;
 });
-problems.push(...findLeaks(texts, secret));
+
+const inProfile = walk(join(ROOT, 'profile'));
+const profileNames = new Set(inProfile.map((e) => e.path));
+const entries = [
+  ...inProfile.map((e) => ({ ...e, profile: true })),
+  ...tracked()
+    .filter((e) => !profileNames.has(e.path))
+    .map((e) => ({ ...e, profile: false })),
+];
+
+const problems = checkFiles(
+  entries.map(({ path, file, profile }) => ({ path, profile, bytes: file ? readFileSync(join(ROOT, path)) : null })),
+  secret,
+);
 for (const problem of problems) console.error(`refused: ${problem}`);
 if (problems.length) process.exit(1);
-console.log(`checked ${Object.keys(texts).length / 2} files under profile/: nothing private, nothing unexpected`);
+console.log(`checked ${inProfile.length} files under profile/ and ${entries.length - inProfile.length} other tracked files: nothing private, nothing unexpected`);
