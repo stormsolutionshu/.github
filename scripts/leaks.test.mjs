@@ -1,4 +1,4 @@
-// Tests for the leak check, with made-up repositories only. Run: node --test scripts/
+// Tests for the leak check, with made-up repositories only. Run: node --test 'scripts/*.test.mjs'
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findLeaks } from './leaks.mjs';
