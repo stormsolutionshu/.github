@@ -340,20 +340,20 @@ function services() {
   const [head, top] = heading(s.title, s.intro);
   const gap = 16;
   const w = (WIDTH - 96 - gap * 3) / 4;
-  const bodies = items.map(([, it]) => wrap(it.text, w - 40, 13));
-  const titles = items.map(([, it]) => wrap(it.title, w - 40, 16));
+  const bodies = items.map(([, it]) => wrap(it.text, w - 52, 14));
+  const titles = items.map(([, it]) => wrap(it.title, w - 48, 16));
   const maxLines = Math.max(...bodies.map((b) => b.length));
   const maxTitle = Math.max(...titles.map((t) => t.length));
-  const h = 24 + 56 + 22 + maxTitle * 21 + 8 + maxLines * 20 + 30;
+  const h = 24 + 56 + 22 + maxTitle * 21 + 8 + maxLines * 22 + 30;
   const y = top + 28;
   let cards = '';
   items.forEach(([icon], i) => {
     const x = 48 + i * (w + gap);
     cards += chip(x, y, w, h);
     cards += miniChip(x + 20 + 22 + 6, y + 30 + 22, icon);
-    cards += `<text x="${n(x + w - 26)}" y="${n(y + 34)}" text-anchor="end" font-family="${MONO}" font-size="11" letter-spacing="1.6" fill="${C.trace}">0${i + 1}</text>`;
+    cards += `<text x="${n(x + w - 26)}" y="${n(y + 34)}" text-anchor="end" font-family="${MONO}" font-size="12" letter-spacing="1.6" fill="${C.trace}">0${i + 1}</text>`;
     const [t, th] = textBlock(titles[i], { x: x + 20, y: y + 112, size: 16, lineHeight: 1.3, fill: C.text, weight: 650 });
-    const [b] = textBlock(bodies[i], { x: x + 20, y: y + 112 + th + 6, size: 13, lineHeight: 1.55 });
+    const [b] = textBlock(bodies[i], { x: x + 20, y: y + 112 + th + 6, size: 14, lineHeight: 1.55 });
     cards += t + b;
   });
   const H = y + h + 48;
@@ -364,8 +364,8 @@ function services() {
 function technologies() {
   const t = TEXT.technologies;
   const [head, top] = heading(t.title, t.intro);
-  const labelW = 190;
-  const tagH = 26;
+  const labelW = 200;
+  const tagH = 28;
   const gap = 8;
   const right = WIDTH - 48;
   let y = top + 24;
@@ -376,17 +376,17 @@ function technologies() {
     let rowY = y + 14;
     let tags = '';
     for (const item of group.items) {
-      const w = Math.max(64, textWidth(item, 12, true) + 22);
+      const w = Math.max(66, textWidth(item, 13, true) + 22);
       if (x + w > right) {
         x = 48 + labelW;
         rowY += tagH + gap;
       }
       tags += `<path d="${chamfer(x + 0.5, rowY + 0.5, w - 1, tagH - 1, 6)}" fill="${C.bgAlt}" stroke="${C.borderStrong}"/>`;
-      tags += `<text x="${n(x + w / 2)}" y="${n(rowY + 17)}" text-anchor="middle" font-family="${MONO}" font-size="12" fill="${C.text}">${esc(item)}</text>`;
+      tags += `<text x="${n(x + w / 2)}" y="${n(rowY + 18.5)}" text-anchor="middle" font-family="${MONO}" font-size="13" fill="${C.text}">${esc(item)}</text>`;
       x += w + gap;
     }
     const rowH = rowY + tagH + 14 - y;
-    const [labelText] = textBlock(wrapMono(label, labelW - 24, 11, 1.5), { x: 48, y: y + 31, size: 11, lineHeight: 1.35, family: MONO });
+    const [labelText] = textBlock(wrapMono(label, labelW - 20, 12, 1.5), { x: 48, y: y + 32, size: 12, lineHeight: 1.35, family: MONO });
     rows += labelText.replace('<text ', '<text letter-spacing="1.5" ');
     rows += tags;
     y += rowH;
@@ -437,12 +437,12 @@ function projects() {
   let out = '';
   const w = WIDTH - 96;
   for (const [icon, name, text, link1, link2] of cards) {
-    const lines = wrap(text, link1 ? w - 410 : w - 140, 14);
-    const h = Math.max(112, 52 + lines.length * 22 + 18);
+    const lines = wrap(text, link1 ? w - 410 : w - 140, 15);
+    const h = Math.max(112, 52 + lines.length * 23 + 18);
     out += chip(48, y, w, h);
     out += miniChip(48 + 56, y + h / 2, icon, { accent: Boolean(link1) });
     out += `<text x="${48 + 104}" y="${n(y + 44)}" font-family="${SANS}" font-size="19" font-weight="700" fill="${C.text}">${esc(name)}</text>`;
-    const [b] = textBlock(lines, { x: 48 + 104, y: y + 70, size: 14 });
+    const [b] = textBlock(lines, { x: 48 + 104, y: y + 70, size: 15 });
     out += b;
     if (link1) {
       const links = [link1, link2];
@@ -474,13 +474,13 @@ function stats(data) {
     const x = 48 + i * (tw + gap);
     out += chip(x, ty, tw, 104, { cut: 12 });
     out += `<text x="${n(x + 18)}" y="${n(ty + 48)}" font-family="${SANS}" font-size="32" font-weight="750" fill="${C.text}">${value}</text>`;
-    const [labelText] = textBlock(wrapMono(label.toUpperCase(), tw - 36, 10.5, 1.2), { x: x + 18, y: ty + 70, size: 10.5, lineHeight: 1.35, fill: C.trace, family: MONO });
-    out += labelText.replace('<text ', '<text letter-spacing="1.2" ');
+    const [labelText] = textBlock(wrapMono(label.toUpperCase(), tw - 30, 11.5, 1.1), { x: x + 16, y: ty + 70, size: 11.5, lineHeight: 1.35, fill: C.trace, family: MONO });
+    out += labelText.replace('<text ', '<text letter-spacing="1.1" ');
   });
 
   // Language share: a 100% stacked bar with 2px surface gaps, rounded only at the two ends.
   const by = ty + 104 + 52;
-  out += `<text x="48" y="${by - 14}" font-family="${MONO}" font-size="11" letter-spacing="1.5" fill="${C.muted}">FIRST-PARTY CODE BY LANGUAGE</text>`;
+  out += `<text x="48" y="${by - 14}" font-family="${MONO}" font-size="12" letter-spacing="1.5" fill="${C.muted}">FIRST-PARTY CODE BY LANGUAGE</text>`;
   const bw = WIDTH - 96;
   const total = data.languages.reduce((a, s) => a + s.bytes, 0);
   let x = 48;
@@ -497,13 +497,14 @@ function stats(data) {
   for (const s of data.languages) {
     const label = `${s.name} ${s.percent.toFixed(1)}%`;
     out += `<rect x="${n(lx)}" y="${ly - 10}" width="10" height="10" rx="2" fill="${s.colour}"/>`;
-    out += `<text x="${n(lx + 16)}" y="${ly}" font-family="${SANS}" font-size="13" fill="${C.text}">${esc(s.name)} <tspan fill="${C.muted}">${s.percent.toFixed(1)}%</tspan></text>`;
-    lx += 16 + textWidth(label, 13) + 28;
+    out += `<text x="${n(lx + 16)}" y="${ly}" font-family="${SANS}" font-size="14" fill="${C.text}">${esc(s.name)} <tspan fill="${C.muted}">${s.percent.toFixed(1)}%</tspan></text>`;
+    lx += 16 + textWidth(label, 14) + 26;
   }
-  let note = `GitHub language bytes of ${data.projects - data.without_code} first-party repositories (forks and archived ones excluded)`;
-  if (data.without_code) note += `; ${data.without_code} with no language data on their default branch yet are not counted`;
-  out += `<text x="48" y="${ly + 36}" font-family="${SANS}" font-size="11.5" fill="${C.muted}">${esc(note)}.</text>`;
-  const H = ly + 36 + 40;
+  let note = `Language bytes from GitHub across ${data.projects - data.without_code} first-party repositories, forks and archives excluded`;
+  if (data.without_code) note += ` (${data.without_code} more have no language data yet)`;
+  const [noteText, noteH] = textBlock(wrap(`${note}.`, WIDTH - 120, 12.5), { x: 48, y: ly + 36, size: 12.5, lineHeight: 1.5 });
+  out += noteText;
+  const H = ly + 36 + noteH + 28;
   const shares = data.languages.map((s) => `${s.name} ${s.percent.toFixed(1)}%`).join(', ');
   const tilesText = tiles.map(([k, v]) => `${v} ${k.startsWith('Minecraft') ? k : k.toLowerCase()}`).join(', ');
   return [svgDoc(H, `StormSolutions by the numbers, ${data.date}`, `${tilesText}. First-party code by language: ${shares}.`, board(H, head + out)), tilesText, shares];
