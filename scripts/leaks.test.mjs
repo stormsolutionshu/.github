@@ -44,3 +44,17 @@ test('escapes names that contain regular expression characters', () => {
   assert.deepEqual(findLeaks({ x: 'aab and ab' }, [{ name: 'a+b', description: '' }]), []);
   assert.deepEqual(findLeaks({ x: 'use a+b now' }, [{ name: 'a+b', description: '' }]), ['x contains a private repository name']);
 });
+
+test('finds a description written with accents, character references or other line breaks', () => {
+  const hungarian = [{ name: 'x-private', description: 'Belső eszköz a csapat számára' }];
+  assert.deepEqual(findLeaks({ a: '<p>Belső eszköz a csapat számára</p>' }, hungarian), ['a contains a private repository description']);
+  assert.deepEqual(findLeaks({ b: 'Bels&#337; eszk&#xF6;z a\n  csapat sz&aacute;m&aacute;ra' }, hungarian).length, 0, 'unknown named references stay as they are');
+  assert.deepEqual(findLeaks({ c: 'Bels&#337; eszk&#xF6;z a\n  csapat számára' }, hungarian), ['c contains a private repository description']);
+  const escaped = [{ name: 'y-private', description: 'Tools & scripts for "ops"' }];
+  assert.deepEqual(findLeaks({ d: '<title>Tools &amp; scripts for &quot;ops&quot;</title>' }, escaped), ['d contains a private repository description']);
+});
+
+test('treats accented letters as part of a name', () => {
+  assert.deepEqual(findLeaks({ a: 'statsé' }, secret), []);
+});
+

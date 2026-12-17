@@ -9,16 +9,18 @@ and issue templates. **This repository is public.**
   `scripts/profile.mjs`; never edit them by hand.
 - `profile/assets/badges/`: one badge per technology, drawn with shields.io only when `--badges` is passed. The
   technology cards (`tech-light.svg`, `tech-dark.svg`) embed them.
-- `profile/logos/`: the projects' own logo files that some badges show (sources in `TECH` in the script).
-- `scripts/profile.mjs`: the generator. The text, technologies and logo come from the landing page repository
-  (private), the numbers from GitHub (this organization and BlockStormHU).
-- `scripts/github.mjs`: the `gh` calls, which never repeat their output or errors.
+- `profile/logos/`: the projects' own logo files that some badges show (sources in `TECH` in the script), and
+  `stormsolutions-hero.svg`, the hero's logo as drawn by the landing page's `src/logo.mjs` (saved by `--logo`).
+- `scripts/profile.mjs`: the generator. The text and technologies come from the landing page repository (private),
+  read as JSON; the numbers from GitHub (this organization and BlockStormHU). No landing page code runs in CI.
+- `scripts/github.mjs`: the `gh` calls (`ghJson`, `listRepos`), which never repeat their output or errors.
 - `scripts/leaks.mjs`: the leak check; `scripts/leaks.test.mjs` its tests (made-up repositories only);
-  `scripts/check-leaks.mjs` runs it over every file under `profile/`.
+  `scripts/check-leaks.mjs` runs it over every file under `profile/` (names and contents), and refuses any file the
+  profile does not have, or one over 1 MiB.
 - `.github/workflows/profile.yml`: regenerates the profile every day at 04:30 UTC, on demand, and when `scripts/`,
   `profile/logos/`, `profile/assets/badges/` or the workflow change on `main`, and commits it to `main` when
-  something changed. Two jobs: `generate` runs the landing page's code with read access only; `publish` runs only
-  this repository's code, checks every file under `profile/` for private names, and pushes.
+  something changed. Two jobs: `generate` reads the landing page (JSON only) with read access only; `publish` runs
+  only this repository's code, checks everything under `profile/`, and pushes.
 - `SECURITY.md`, `.github/ISSUE_TEMPLATE/`: defaults for every repository in the organization.
 
 ## Commands
@@ -29,6 +31,8 @@ and issue templates. **This repository is public.**
   `../../Webs/StormSolutions-Web`): `node scripts/profile.mjs [--web <path>]`
 - Redraw the badges after changing `TECH` (fetches from shields.io; by hand, never in CI):
   `node scripts/profile.mjs --badges`
+- Redraw the hero logo after the landing page's logo changes (runs its `src/logo.mjs`; by hand, never in CI):
+  `node scripts/profile.mjs --logo`
 
 No dependencies beyond Node.js 24 and the GitHub CLI.
 
@@ -36,16 +40,18 @@ No dependencies beyond Node.js 24 and the GitHub CLI.
 
 - **Never name a private repository** in this repository: not in the README, the assets, the scripts, the tests,
   workflow files or commit messages. The generator refuses to write, and the publish job to push, if a file contains
-  a private repository's name (as a whole word; a "." ends a name) or a description of 12 characters or more. A
-  private repository named like a common word or a technology makes every run fail until it is renamed. Private
-  repositories appear only as totals.
+  a private repository's name (as a whole word; a "." ends a name) or a description of 12 characters or more,
+  compared after decoding character references, Unicode normalization and collapsing whitespace. It is a guard
+  against accidents, not against a generator written to hide a name. A private repository named like a common word
+  or a technology makes every run fail until it is renamed; an organization with no visible private repository
+  fails too (the App would have lost access). Private repositories appear only as totals.
 - **Public logs:** CI logs of this repository are public. Errors and output never print repository names,
-  descriptions or API paths (`gh()` captures and drops them).
+  descriptions or API paths (`ghJson()` captures and drops them).
 - **`main` and the bot:** changes reach `main` through pull requests, with one exception the owner approved on
   2026-12-17: `profile.yml` commits the regenerated `profile/` to `main` directly. It never commits anything else.
 - `profile.yml` must never get a `pull_request` trigger; both jobs keep `environment: stats` (the App keys) and the
   `main`-only condition, and only `publish` may have write access. Never run code from outside this repository in
-  `publish`.
+  `publish`, and never run landing page code in CI: only its JSON is read.
 - Actions are pinned to full commit SHAs (organization policy), with the version in a comment.
 - The snapshot date in By the numbers changes only when the numbers change, so a run without changes commits
   nothing.
@@ -71,6 +77,8 @@ token covers only one installation:
   this repository.
 
 Configure them in this repository: an environment `stats` with deployment branches limited to `main`, holding the
-variables `STORMSOLUTIONS_APP_CLIENT_ID`, `BLOCKSTORM_APP_CLIENT_ID` and `LANDING_PAGE_REPOSITORY` (the landing page
-repository's name, without the organization; the workflow masks it in the log) and the secrets
-`STORMSOLUTIONS_APP_PRIVATE_KEY` and `BLOCKSTORM_APP_PRIVATE_KEY`. Without them the job fails at its first step.
+variables `STORMSOLUTIONS_APP_CLIENT_ID` and `BLOCKSTORM_APP_CLIENT_ID` and the secrets
+`STORMSOLUTIONS_APP_PRIVATE_KEY`, `BLOCKSTORM_APP_PRIVATE_KEY` and `LANDING_PAGE_REPOSITORY` (the landing page
+repository's name, without the organization). The name is a secret, not a variable, because the log masks secrets
+from the start of the job, while a variable shows in a step's header before any step could mask it. Without them
+the job fails at "Require the Apps".
