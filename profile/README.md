@@ -11,7 +11,7 @@ tools, and we run the infrastructure behind them ourselves.
 
 [![BlockStorm on GitHub](https://img.shields.io/badge/BlockStorm-BlockStormHU-19e3f2?style=flat-square&logo=github&logoColor=white&labelColor=0d1626)](https://github.com/BlockStormHU)
 [![blockstorm.hu](https://img.shields.io/badge/web-blockstorm.hu-19e3f2?style=flat-square&labelColor=0d1626)](https://blockstorm.hu)
-![Security](https://img.shields.io/badge/security-pinned%20actions%20%C2%B7%20Dependabot-19e3f2?style=flat-square&labelColor=0d1626)
+![Security](https://img.shields.io/badge/security-2FA%20%C2%B7%20pinned%20actions%20%C2%B7%20Dependabot-19e3f2?style=flat-square&labelColor=0d1626)
 
 </div>
 
