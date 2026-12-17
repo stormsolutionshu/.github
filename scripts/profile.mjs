@@ -306,47 +306,81 @@ const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12
 
 // ------------------------------------------------------------------ README (real text)
 
-/** Every technology links to its official site (all checked on 2026-12-17). */
-const TECH_LINKS = {
-  Java: 'https://openjdk.org/',
-  TypeScript: 'https://www.typescriptlang.org/',
-  Rust: 'https://www.rust-lang.org/',
-  Python: 'https://www.python.org/',
-  Purpur: 'https://purpurmc.org/',
-  Folia: 'https://papermc.io/software/folia',
-  Paper: 'https://papermc.io/software/paper',
-  Carbon: 'https://refinedev.xyz/',
-  Velocity: 'https://papermc.io/software/velocity',
-  PacketEvents: 'https://github.com/retrooper/packetevents',
-  'Node.js': 'https://nodejs.org/',
-  Fastify: 'https://fastify.dev/',
-  React: 'https://react.dev/',
-  Angular: 'https://angular.dev/',
-  Vite: 'https://vite.dev/',
-  Axum: 'https://github.com/tokio-rs/axum',
-  WebRTC: 'https://webrtc.org/',
-  'discord.js': 'https://discord.js.org/',
-  MySQL: 'https://www.mysql.com/',
-  MariaDB: 'https://mariadb.org/',
-  Redis: 'https://redis.io/',
-  SQLite: 'https://sqlite.org/',
-  Gradle: 'https://gradle.org/',
-  Maven: 'https://maven.apache.org/',
-  Docker: 'https://www.docker.com/',
-  'GitHub Actions': 'https://github.com/features/actions',
-  Reposilite: 'https://reposilite.com/',
-  Ansible: 'https://www.ansible.com/',
-  Pelican: 'https://pelican.dev/',
-  Calagopus: 'https://calagopus.com/',
-  Nginx: 'https://nginx.org/',
-  WireGuard: 'https://www.wireguard.com/',
-  nftables: 'https://netfilter.org/projects/nftables/',
-  Restic: 'https://restic.net/',
-  Zabbix: 'https://www.zabbix.com/',
-  Cloudflare: 'https://www.cloudflare.com/',
-  "Let's Encrypt": 'https://letsencrypt.org/',
-  Debian: 'https://www.debian.org/',
+/**
+ * Every technology as its official name and logo on a badge, linking to its official site (all links checked
+ * on 2026-12-17). `logo` is a Simple Icons slug; `file` is the project's own logo in profile/logos/, where
+ * Simple Icons has none or has another project under that name (its "pelican" is the static site generator).
+ * Axum has no logo of its own and shows Tokio's, the project it belongs to; PacketEvents has none at all.
+ * Sources of the files: PaperMC/website (paper, folia, velocity), pelican-dev/panel (pelican), calagopus.com
+ * (calagopus), reposilite.com (reposilite), netfilter.org (nftables, the emblem cropped from the netfilter
+ * logo), RefineDev (carbon) and the projects' GitHub organization avatars (purpur, restic, zabbix).
+ */
+const TECH = {
+  Java: { url: 'https://openjdk.org/', color: 'ED8B00', logo: 'openjdk' },
+  TypeScript: { url: 'https://www.typescriptlang.org/', color: '3178C6', logo: 'typescript' },
+  Rust: { url: 'https://www.rust-lang.org/', color: '000000', logo: 'rust' },
+  Python: { url: 'https://www.python.org/', color: '3776AB', logo: 'python' },
+  Purpur: { url: 'https://purpurmc.org/', color: '2B2140', file: 'purpur.png' },
+  Folia: { url: 'https://papermc.io/software/folia', color: '3BA55D', file: 'folia.svg' },
+  Paper: { url: 'https://papermc.io/software/paper', color: '3E86C6', file: 'paper.svg' },
+  Carbon: { url: 'https://refinedev.xyz/', color: '24292F', file: 'carbon.png' },
+  Velocity: { url: 'https://papermc.io/software/velocity', color: '1BA2E6', file: 'velocity.svg' },
+  PacketEvents: { url: 'https://github.com/retrooper/packetevents', color: '24292F' },
+  'Node.js': { url: 'https://nodejs.org/', color: '5FA04E', logo: 'nodedotjs' },
+  Fastify: { url: 'https://fastify.dev/', color: '000000', logo: 'fastify' },
+  React: { url: 'https://react.dev/', color: '087EA4', logo: 'react' },
+  Angular: { url: 'https://angular.dev/', color: 'DD0031', logo: 'angular' },
+  Vite: { url: 'https://vite.dev/', color: '646CFF', logo: 'vite' },
+  Axum: { url: 'https://github.com/tokio-rs/axum', color: '24292F', logo: 'tokio' },
+  WebRTC: { url: 'https://webrtc.org/', color: '333333', logo: 'webrtc' },
+  'discord.js': { url: 'https://discord.js.org/', color: '5865F2', logo: 'discorddotjs' },
+  MySQL: { url: 'https://www.mysql.com/', color: '4479A1', logo: 'mysql' },
+  MariaDB: { url: 'https://mariadb.org/', color: '003545', logo: 'mariadb' },
+  Redis: { url: 'https://redis.io/', color: 'FF4438', logo: 'redis' },
+  SQLite: { url: 'https://sqlite.org/', color: '003B57', logo: 'sqlite' },
+  Gradle: { url: 'https://gradle.org/', color: '02303A', logo: 'gradle' },
+  Maven: { url: 'https://maven.apache.org/', color: 'C71A36', logo: 'apachemaven' },
+  Docker: { url: 'https://www.docker.com/', color: '2496ED', logo: 'docker' },
+  'GitHub Actions': { url: 'https://github.com/features/actions', color: '2088FF', logo: 'githubactions' },
+  Reposilite: { url: 'https://reposilite.com/', color: '24292F', file: 'reposilite.png' },
+  Ansible: { url: 'https://www.ansible.com/', color: 'EE0000', logo: 'ansible' },
+  Pelican: { url: 'https://pelican.dev/', color: '0E2132', file: 'pelican.svg' },
+  Calagopus: { url: 'https://calagopus.com/', color: '24292F', file: 'calagopus.svg' },
+  Nginx: { url: 'https://nginx.org/', color: '009639', logo: 'nginx' },
+  WireGuard: { url: 'https://www.wireguard.com/', color: '88171A', logo: 'wireguard' },
+  nftables: { url: 'https://netfilter.org/projects/nftables/', color: '1D4A8C', file: 'nftables.png' },
+  Restic: { url: 'https://restic.net/', color: '24292F', file: 'restic.png' },
+  Zabbix: { url: 'https://www.zabbix.com/', color: 'D40000', file: 'zabbix.png' },
+  Cloudflare: { url: 'https://www.cloudflare.com/', color: 'F38020', logo: 'cloudflare' },
+  "Let's Encrypt": { url: 'https://letsencrypt.org/', color: '003A70', logo: 'letsencrypt' },
+  Debian: { url: 'https://www.debian.org/', color: 'A81D33', logo: 'debian' },
 };
+
+const badgeFile = (name) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.svg`;
+
+/** Draws each technology's badge with shields.io and keeps it in the repository, so the page needs no service. */
+async function writeBadges() {
+  const dir = join(ASSETS, 'badges');
+  mkdirSync(dir, { recursive: true });
+  for (const [name, t] of Object.entries(TECH)) {
+    const label = encodeURIComponent(name.replace(/-/g, '--').replace(/_/g, '__'));
+    const params = new URLSearchParams({ style: 'flat-square' });
+    if (t.logo) {
+      params.set('logo', t.logo);
+      params.set('logoColor', 'white');
+    } else if (t.file) {
+      const bytes = readFileSync(join(ROOT, 'profile', 'logos', t.file));
+      const type = t.file.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
+      params.set('logo', `data:${type};base64,${bytes.toString('base64')}`);
+    }
+    const url = `https://img.shields.io/badge/${label}-${t.color}?${params}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    const svg = await res.text();
+    if (!res.ok || !svg.startsWith('<svg') || /<script|<foreignObject/i.test(svg)) throw new Error(`badge for ${name}: HTTP ${res.status}`);
+    if ((t.logo || t.file) && !svg.includes('<image')) throw new Error(`badge for ${name} came back without its logo`);
+    writeFileSync(join(dir, badgeFile(name)), svg);
+  }
+}
 
 const PROJECTS = [
   {
@@ -386,7 +420,9 @@ function readme(data) {
   const principles = ['secure', 'automated', 'lasting'];
   const techRows = SITE.technologies
     .map((g) => {
-      const tags = g.items.map((item) => `<a href="${TECH_LINKS[item]}"><code>${esc(item)}</code></a>`).join(' ');
+      const tags = g.items
+        .map((item) => `<a href="${TECH[item].url}"><img src="assets/badges/${badgeFile(item)}" height="24" alt="${esc(item)}"></a>`)
+        .join(' ');
       return `<tr><td width="200"><sub><b>${esc(T.technologies.groups[g.id].toUpperCase())}</b></sub></td><td>${tags}</td></tr>`;
     })
     .join('\n');
@@ -487,6 +523,7 @@ const files = {
   ...Object.fromEntries(PROJECTS.map((p, i) => [`icon-${p.icon}.svg`, iconArt(p.icon, i + 1, { accent: i === 0 })])),
 };
 for (const [name, svg] of Object.entries(files)) writeFileSync(join(ASSETS, name), svg);
+await writeBadges();
 writeFileSync(join(ASSETS, 'stats.json'), `${JSON.stringify({ ...data, languages: data.languages.map(({ colour, ...s }) => s) }, null, 2)}\n`);
 writeFileSync(README, readme(data));
-console.log(`wrote README.md and ${Object.keys(files).length} images; ${data.projects} projects`);
+console.log(`wrote README.md, ${Object.keys(files).length} images and ${Object.keys(TECH).length} badges; ${data.projects} projects`);
