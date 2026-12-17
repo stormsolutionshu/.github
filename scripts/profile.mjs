@@ -70,6 +70,11 @@ const ICONS = {
   lasting: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
   external: '<path d="M7 17 17 7M9 7h8v8"/>',
   bolt: '<path d="M14 2 5 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor" stroke="none"/>',
+  // The profile's own, for the By the numbers tiles; drawn on the same grid and stroke as the site's.
+  projects: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',
+  plugins: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  webApps: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
+  bots: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V5M9 13v2M15 13v2"/><circle cx="12" cy="3.5" r="1.5"/>',
 };
 
 /** The circuit around the hero logo (page.mjs CIRCUIT_TRACES): a 1000-unit box, the logo covers 250–750. */
@@ -467,11 +472,30 @@ function serviceText(key) {
  */
 const still = (img) => `<picture>${img}</picture>`;
 
+/** The icon of each By the numbers tile, by its label (the kinds come from KINDS in collect()). */
+const STAT_ICONS = {
+  Projects: 'projects',
+  'Minecraft plugins': 'plugins',
+  'Web apps': 'webApps',
+  'Discord bots': 'bots',
+  Infrastructure: 'infrastructure',
+  Languages: 'development',
+  'Public forks': 'openSource',
+};
+
+/** The By the numbers tiles: [label, value, icon], the three biggest kinds of project among them. */
+function statTiles(data) {
+  const biggest = Object.entries(data.kinds).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return [['Projects', data.projects], ...biggest, ['Languages', data.language_count], ['Public forks', data.forks.length]].map(([label, value]) => {
+    if (!STAT_ICONS[label]) throw new Error(`no icon for the "${label}" tile: add it to STAT_ICONS`);
+    return [label, value, STAT_ICONS[label]];
+  });
+}
+
 function readme(data) {
   const T = TEXT;
   const divider = still('<img src="assets/divider.svg" width="100%" alt="">');
-  const biggest = Object.entries(data.kinds).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const tiles = [['Projects', data.projects], ...biggest, ['Languages', data.language_count], ['Public forks', data.forks.length]];
+  const tiles = statTiles(data);
   const legend = data.languages
     .map((s, i) => `${still(`<img src="assets/swatch-${i}.svg" width="12" height="12" alt="">`)} ${esc(s.name === 'Other' ? `Other (${s.includes.join(', ')})` : s.name)} <b>${s.percent.toFixed(1)}%</b>`)
     .join(' &nbsp; ');
@@ -509,7 +533,10 @@ function readme(data) {
     `A snapshot of the code we write and run, ${data.date}.`,
     '',
     '<table><tr>',
-    ...tiles.map(([label, value]) => `<td align="center" width="${Math.floor(100 / tiles.length)}%">${still('<img src="assets/spacer.svg" width="100%" height="1" alt="">')}<h3>${value}</h3><sub>${esc(label.toUpperCase())}</sub></td>`),
+    ...tiles.map(
+      ([label, value, icon]) =>
+        `<td align="center" valign="top" width="${Math.floor(100 / tiles.length)}%">${still('<img src="assets/spacer.svg" width="100%" height="1" alt="">')}${still(`<img src="assets/icon-stat-${icon}.svg" width="56" height="56" alt="">`)}<h3>${value}</h3><sub>${esc(label.toUpperCase())}</sub></td>`,
+    ),
     '</tr></table>',
     '',
     still('<img src="assets/languages.svg" width="100%" alt="">'),
@@ -584,6 +611,7 @@ const files = {
   ...Object.fromEntries(['operations', 'development', 'infrastructure', 'openSource'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
   ...Object.fromEntries(['secure', 'automated', 'lasting'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
   ...Object.fromEntries(PROJECTS.map((p, i) => [`icon-${p.icon}.svg`, iconArt(p.icon, i + 1, { accent: i === 0 })])),
+  ...Object.fromEntries(statTiles(data).map(([, , icon], i) => [`icon-stat-${icon}.svg`, iconArt(icon, i + 1, { accent: i === 0 })])),
 };
 for (const [name, svg] of Object.entries(files)) writeFileSync(join(ASSETS, name), svg);
 await writeBadges();

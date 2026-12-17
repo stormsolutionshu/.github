@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+<defs><pattern id="tile" width="240" height="240" patternUnits="userSpaceOnUse"><g fill="none" stroke="#19e3f2" stroke-opacity="0.05" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 36h64l40 40h76M28 120h36l32 32v60M168 20v28M150 132h62M132 176l28 28h52"/><g stroke-opacity="0.08"><circle cx="24" cy="36" r="4"/><circle cx="212" cy="76" r="4"/><circle cx="24" cy="120" r="4"/><circle cx="96" cy="216" r="4"/><circle cx="168" cy="16" r="4"/><circle cx="168" cy="52" r="4"/><circle cx="146" cy="132" r="4"/><circle cx="216" cy="132" r="4"/><circle cx="129" cy="173" r="4"/><circle cx="216" cy="204" r="4"/></g></g></pattern></defs><style>
+.power{transform-box:fill-box;transform-origin:center;animation:power-on 980ms cubic-bezier(.2,.7,.2,1) 120ms backwards}
+.glow{opacity:.55;animation:glow 3.2s ease-in-out infinite alternate}
+.pulse{fill:none;stroke:#19e3f2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70 2000;stroke-dashoffset:70;animation:current 5s steps(150) infinite}
+.pulse.d1{animation-delay:-1.65s}.pulse.d2{animation-delay:-3.3s}.pulse.slow{animation-duration:7s}
+.logo-pulses path{fill:none;stroke:#19e3f2;stroke-width:10;stroke-linecap:round;stroke-dasharray:70 2000;stroke-dashoffset:70;animation:current 5s steps(150) infinite}
+.logo-pulses path:nth-child(2){animation-delay:-2.5s}.logo-pulses path:nth-child(3){animation-delay:-1.25s}.logo-pulses path:nth-child(4){animation-delay:-3.75s}
+.flow{animation:flow 4.5s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 900ms cubic-bezier(.2,.7,.2,1) backwards}
+.glow-frame{opacity:0;animation:glow-frame 3.2s ease-in-out infinite alternate}
+@keyframes power-on{from{opacity:0;transform:scale(.94)}}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes glow-frame{from{opacity:0}to{opacity:.85}}
+@keyframes current{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
+@keyframes flow{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
+@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame{animation:none}.flow,.glow-frame{opacity:0}}
+</style>
+<g class="power" style="animation-delay:240ms"><g fill="#0e98b2"><rect x="23.5" y="4" width="3" height="6"/><rect x="23.5" y="54" width="3" height="6"/><rect x="4" y="23.5" width="6" height="3"/><rect x="54" y="23.5" width="6" height="3"/><rect x="30.5" y="4" width="3" height="6"/><rect x="30.5" y="54" width="3" height="6"/><rect x="4" y="30.5" width="6" height="3"/><rect x="54" y="30.5" width="6" height="3"/><rect x="37.5" y="4" width="3" height="6"/><rect x="37.5" y="54" width="3" height="6"/><rect x="4" y="37.5" width="6" height="3"/><rect x="54" y="37.5" width="6" height="3"/></g><path d="M20.5 10.5H43.5L53.5 20.5V43.5L43.5 53.5H20.5L10.5 43.5V20.5Z" fill="#0a1220" stroke="#0e98b2"/><svg x="21" y="21" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e3f2" color="#19e3f2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><path class="glow-frame" style="animation-delay:800ms" d="M20.5 10.5H43.5L53.5 20.5V43.5L43.5 53.5H20.5L10.5 43.5V20.5Z" fill="none" stroke="#19e3f2" stroke-width="1.5"/></g>
+</svg>
