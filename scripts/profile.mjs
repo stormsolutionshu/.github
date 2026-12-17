@@ -300,6 +300,13 @@ function languagesArt(data) {
   return art(WIDTH, H, `<clipPath id="bar"><rect x="0" y="1" width="${WIDTH}" height="12" rx="4"/></clipPath><g clip-path="url(#bar)">${segs}</g>`, `First-party code by language: ${shares}`);
 }
 
+/**
+ * An empty, invisible image as wide as the page art. GitHub sizes README tables to their content, so a table of
+ * short tiles stays narrow; one of these at width 100% in each tile makes the table fill the page, and it still
+ * shrinks on narrow screens (an image sized in % adds nothing to a table's minimum width).
+ */
+const spacerArt = () => `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="1" viewBox="0 0 ${WIDTH} 1" aria-hidden="true"/>\n`;
+
 const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2.5" fill="${colour}"/></svg>\n`;
 
 // ------------------------------------------------------------------ README (real text)
@@ -502,7 +509,7 @@ function readme(data) {
     `A snapshot of the code we write and run, ${data.date}.`,
     '',
     '<table><tr>',
-    ...tiles.map(([label, value]) => `<td align="center" width="${Math.floor(100 / tiles.length)}%"><h3>${value}</h3><sub>${esc(label.toUpperCase())}</sub></td>`),
+    ...tiles.map(([label, value]) => `<td align="center" width="${Math.floor(100 / tiles.length)}%">${still('<img src="assets/spacer.svg" width="100%" height="1" alt="">')}<h3>${value}</h3><sub>${esc(label.toUpperCase())}</sub></td>`),
     '</tr></table>',
     '',
     still('<img src="assets/languages.svg" width="100%" alt="">'),
@@ -571,6 +578,7 @@ mkdirSync(ASSETS, { recursive: true });
 const files = {
   'hero.svg': heroArt(),
   'divider.svg': dividerArt(),
+  'spacer.svg': spacerArt(),
   'languages.svg': languagesArt(data),
   ...Object.fromEntries(data.languages.map((s, i) => [`swatch-${i}.svg`, swatchArt(s.colour)])),
   ...Object.fromEntries(['operations', 'development', 'infrastructure', 'openSource'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
