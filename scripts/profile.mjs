@@ -32,7 +32,7 @@
  * description of a private repository, and no message ever names one: CI logs of this repository are public.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ORGS, ghJson, listRepos, secretRepos } from './github.mjs';
@@ -737,4 +737,5 @@ async function main(args) {
   console.log(`wrote README.md and ${Object.keys(files).length - 1} assets; snapshot ${stats.date}, ${stats.projects} projects, ${stats.tech.reduce((a, t) => a + t.items.length, 0)} technologies`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));
+// Run as a script (not imported by the tests); real paths, so a symlinked checkout still runs.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main(process.argv.slice(2));
