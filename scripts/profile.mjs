@@ -7,7 +7,7 @@
  * (selectable, with real links) and the site's look and motion live in images without words: the hero
  * chip with its circuit, small chips with pins for icons, traces with flowing current between sections
  * and the language bar. The one exception is the technology card (tech-light.svg, tech-dark.svg), which
- * shows the badges in one image like the BlockStorm profile; its alt text names every technology. The logo comes from the landing page's own code (src/logo.mjs), the text from its
+ * shows the badges in one image like the BlockStorm profile; its alt text names every technology. The logo comes from the landing page's own code (src/logo.mjs, saved by --logo), the text from its
  * translations and technologies; the colours, traces and icons below are copied from its site.css and
  * page.mjs: keep them in step when the site changes.
  *
@@ -16,9 +16,10 @@
  * `.github-private` profile repositories are left out. Never edit the README or the images by hand.
  * .github/workflows/profile.yml runs this every day and commits what changed (see AGENTS.md).
  *
- *   node scripts/profile.mjs [--web <path to StormSolutions-Web>] [--badges]
+ *   node scripts/profile.mjs [--web <path to StormSolutions-Web>] [--badges] [--logo]
  *   --web     default: ../../Webs/StormSolutions-Web from this repository, as in ~/Projects/StormSolutions
  *   --badges  redraw the badges with shields.io (after changing TECH); otherwise the committed ones are used
+ *   --logo    redraw the hero logo with the landing page's src/logo.mjs; otherwise the committed copy is used
  *
  * In CI each organization is read with its own token, PROFILE_TOKEN_<ORG> (e.g. PROFILE_TOKEN_BLOCKSTORMHU);
  * without one, gh uses its signed-in account. Nothing is published if an output contains the name or the
@@ -41,9 +42,31 @@ const BADGES = process.argv.includes('--badges');
 const webArg = process.argv.indexOf('--web');
 if (webArg > 0 && !process.argv[webArg + 1]) throw new Error('--web needs the path of the landing page');
 const WEB = resolve(webArg > 0 ? process.argv[webArg + 1] : join(ROOT, '..', '..', 'Webs', 'StormSolutions-Web'));
-const { logoSvg } = await import(pathToFileURL(join(WEB, 'src', 'logo.mjs')).href);
-const SITE = JSON.parse(readFileSync(join(WEB, 'src', 'site.config.json'), 'utf8'));
-const TEXT = JSON.parse(readFileSync(join(WEB, 'src', 'i18n', 'en.json'), 'utf8'));
+/**
+ * The landing page's data, read as JSON only: no code from the landing page runs here, because in CI this
+ * runs next to the App keys. Errors say which file, never its content.
+ */
+function landingJson(...path) {
+  try {
+    return JSON.parse(readFileSync(join(WEB, ...path), 'utf8'));
+  } catch {
+    throw new Error(`could not read ${path.join('/')} of the landing page`);
+  }
+}
+const SITE = landingJson('src', 'site.config.json');
+const TEXT = landingJson('src', 'i18n', 'en.json');
+
+/**
+ * The logo in the hero, drawn by the landing page's own code (src/logo.mjs). That code runs only with --logo,
+ * by hand; every other run, CI's too, uses the committed copy.
+ */
+const HERO_LOGO = join(ROOT, 'profile', 'logos', 'stormsolutions-hero.svg');
+if (process.argv.includes('--logo')) {
+  const { logoSvg } = await import(pathToFileURL(join(WEB, 'src', 'logo.mjs')).href);
+  writeFileSync(HERO_LOGO, `${logoSvg({ id: 'hero-logo', animated: true })}\n`);
+}
+if (!existsSync(HERO_LOGO)) throw new Error('there is no hero logo: run with --logo');
+const heroLogo = readFileSync(HERO_LOGO, 'utf8').trim();
 
 // ------------------------------------------------------------------ design tokens (site.css)
 
@@ -255,7 +278,7 @@ function heroArt() {
   const widePulses = wide.map((pts, i) => `<path class="pulse${i % 2 ? ' d1' : ' d2'}${i % 3 === 0 ? ' slow' : ''}" d="${widePath(pts)}" pathLength="1000" stroke-width="2"/>`).join('');
   const widePads = wide.map((pts) => { const [x, y] = pts[pts.length - 1]; return `<circle cx="${n(x)}" cy="${n(y)}" r="3.5"/>`; }).join('');
   const halo = `<radialGradient id="halo"><stop offset="0" stop-color="${C.accent}" stop-opacity="0.24"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></radialGradient>`;
-  const logo = logoSvg({ id: 'hero-logo', animated: true }).replace('<svg ', `<svg x="${lx}" y="${ly}" width="${L}" height="${L}" `);
+  const logo = heroLogo.replace('<svg ', `<svg x="${lx}" y="${ly}" width="${L}" height="${L}" `);
   const body =
     `<defs><clipPath id="board"><path d="${chamfer(1, 1, WIDTH - 2, H - 2, 20)}"/></clipPath>${halo}</defs>` +
     `<path d="${chamfer(0.5, 0.5, WIDTH - 1, H - 1, 20)}" fill="${C.bg}" stroke="${C.border}"/>` +

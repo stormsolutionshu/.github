@@ -2,14 +2,15 @@
 # commits it to main when something changed. Generated files only: everything else reaches main through a pull
 # request (see AGENTS.md).
 #
-# Two jobs, because generating runs code from the landing page repository: `generate` has no write access, and
-# `publish`, which can push, runs nothing but this repository's code. It checks every file it publishes for
-# private repository names.
+# Two jobs: `generate` reads the landing page repository (its JSON only; none of its code runs) and has no write
+# access; `publish`, which can push, runs nothing but this repository's code, and checks every file it publishes
+# (only the expected files, no private repository names).
 #
 # Reads private repositories through two GitHub Apps, StormSolutions' and BlockStorm's, whose keys live in the
 # `stats` environment, which only main may use. Never add a pull_request trigger. Logs of this repository are
 # public, so nothing here may print repository names: the landing page repository is named only by the
-# LANDING_PAGE_REPOSITORY variable, masked before anything else runs.
+# LANDING_PAGE_REPOSITORY secret, which the log masks from the start of the job (a variable would show in a
+# step's header before any step could mask it).
 name: Profile
 
 on:
@@ -39,16 +40,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Hide the landing page repository name
-        env:
-          LANDING_PAGE: ${{ vars.LANDING_PAGE_REPOSITORY }}
-        run: |
-          if [ -z "$LANDING_PAGE" ]; then
-            echo "::error::Set the LANDING_PAGE_REPOSITORY variable in the stats environment (see AGENTS.md)."
-            exit 1
-          fi
-          echo "::add-mask::$LANDING_PAGE"
-
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,9 +59,10 @@ jobs:
           BLOCKSTORM_ID: ${{ vars.BLOCKSTORM_APP_CLIENT_ID }}
           HAS_STORMSOLUTIONS_KEY: ${{ secrets.STORMSOLUTIONS_APP_PRIVATE_KEY != '' }}
           HAS_BLOCKSTORM_KEY: ${{ secrets.BLOCKSTORM_APP_PRIVATE_KEY != '' }}
+          HAS_LANDING_PAGE: ${{ secrets.LANDING_PAGE_REPOSITORY != '' }}
         run: |
-          if [ -z "$STORMSOLUTIONS_ID" ] || [ -z "$BLOCKSTORM_ID" ] || [ "$HAS_STORMSOLUTIONS_KEY" != "true" ] || [ "$HAS_BLOCKSTORM_KEY" != "true" ]; then
-            echo "::error::Set the App client IDs and private keys in the stats environment (see AGENTS.md)."
+          if [ -z "$STORMSOLUTIONS_ID" ] || [ -z "$BLOCKSTORM_ID" ] || [ "$HAS_STORMSOLUTIONS_KEY" != "true" ] || [ "$HAS_BLOCKSTORM_KEY" != "true" ] || [ "$HAS_LANDING_PAGE" != "true" ]; then
+            echo "::error::Set the App client IDs, the App keys and the landing page repository in the stats environment (see AGENTS.md)."
             exit 1
           fi
 
@@ -90,7 +82,7 @@ jobs:
           client-id: ${{ vars.STORMSOLUTIONS_APP_CLIENT_ID }}
           private-key: ${{ secrets.STORMSOLUTIONS_APP_PRIVATE_KEY }}
           owner: stormsolutionshu
-          repositories: ${{ vars.LANDING_PAGE_REPOSITORY }}
+          repositories: ${{ secrets.LANDING_PAGE_REPOSITORY }}
           permission-contents: read
 
       - name: BlockStorm token (metadata)
@@ -105,7 +97,7 @@ jobs:
       - name: Check out the landing page
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: stormsolutionshu/${{ vars.LANDING_PAGE_REPOSITORY }}
+          repository: stormsolutionshu/${{ secrets.LANDING_PAGE_REPOSITORY }}
           token: ${{ steps.web.outputs.token }}
           path: web
           persist-credentials: false
@@ -115,6 +107,13 @@ jobs:
           PROFILE_TOKEN_STORMSOLUTIONSHU: ${{ steps.stormsolutions.outputs.token }}
           PROFILE_TOKEN_BLOCKSTORMHU: ${{ steps.blockstorm.outputs.token }}
         run: node scripts/profile.mjs --web web
+
+      # Artifacts of a public repository can be downloaded, so the profile is checked before it is uploaded too.
+      - name: Check for private repository names
+        env:
+          PROFILE_TOKEN_STORMSOLUTIONSHU: ${{ steps.stormsolutions.outputs.token }}
+          PROFILE_TOKEN_BLOCKSTORMHU: ${{ steps.blockstorm.outputs.token }}
+        run: node scripts/check-leaks.mjs
 
       - name: Hand the profile to the publish job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -156,7 +155,8 @@ jobs:
           NEW: ${{ runner.temp }}/profile
         run: |
           set -euo pipefail
-          test -f "$NEW/README.md" && test -d "$NEW/assets"
+          test -f "$NEW/README.md"
+          test -d "$NEW/assets"
           rm -rf profile/README.md profile/assets
           cp "$NEW/README.md" profile/README.md
           cp -R "$NEW/assets" profile/assets
