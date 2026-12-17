@@ -38,10 +38,10 @@ A snapshot of the code we write and run, 2026-12-17.
 A small team that owns the whole system, from the hardware to the gameplay.
 
 <table><tr>
-<td valign="top" width="25%"><img src="assets/icon-operations.svg" width="56" height="56" alt=""><br><b>Game server operations</b><br><sub><code>01</code></sub><p>We host and run game servers on our own infrastructure: the proxies, the game instances and the Pelican panel that manages them.</p></td>
-<td valign="top" width="25%"><img src="assets/icon-development.svg" width="56" height="56" alt=""><br><b>Plugin &amp; software development</b><br><sub><code>02</code></sub><p>Custom Minecraft plugins built on a shared core library, plus web applications and Discord bots.</p></td>
-<td valign="top" width="25%"><img src="assets/icon-infrastructure.svg" width="56" height="56" alt=""><br><b>Infrastructure &amp; DevOps</b><br><sub><code>03</code></sub><p>Servers, networking and firewalls managed as code with Ansible, containerised services and continuous integration on every change.</p></td>
-<td valign="top" width="25%"><img src="assets/icon-openSource.svg" width="56" height="56" alt=""><br><b>Open source</b><br><sub><code>04</code></sub><p>We maintain public forks of the projects we depend on and keep our improvements available to everyone.</p></td>
+<td valign="top" width="25%"><img src="assets/icon-operations.svg" width="56" height="56" alt=""><br><b>Game server operations</b><p>We host and run game servers on our own infrastructure: the proxies, the game instances and the Pelican panel that manages them.</p></td>
+<td valign="top" width="25%"><img src="assets/icon-development.svg" width="56" height="56" alt=""><br><b>Plugin &amp; software development</b><p>Custom Minecraft plugins built on a shared core library, plus web applications and Discord bots.</p></td>
+<td valign="top" width="25%"><img src="assets/icon-infrastructure.svg" width="56" height="56" alt=""><br><b>Infrastructure &amp; DevOps</b><p>Servers, networking and firewalls managed as code with Ansible, containerised services and continuous integration on every change.</p></td>
+<td valign="top" width="25%"><img src="assets/icon-openSource.svg" width="56" height="56" alt=""><br><b>Open source</b><p>We maintain public forks of the projects we depend on and keep our improvements available to everyone.</p></td>
 </tr></table>
 
 <img src="assets/divider.svg" width="100%" alt="">

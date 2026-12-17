@@ -428,9 +428,9 @@ function readme(data) {
     T.services.intro,
     '',
     '<table><tr>',
-    ...services.map((key, i) => {
+    ...services.map((key) => {
       const it = T.services.items[key];
-      return `<td valign="top" width="25%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><br><sub><code>0${i + 1}</code></sub><p>${esc(it.text)}</p></td>`;
+      return `<td valign="top" width="25%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><p>${esc(it.text)}</p></td>`;
     }),
     '</tr></table>',
     '',
