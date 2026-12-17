@@ -51,7 +51,7 @@ A small team that owns the whole system, from the hardware to the gameplay.
 What we build and run ourselves.
 
 <table>
-<tr><td width="72" align="center"><img src="assets/icon-bolt.svg" width="56" height="56" alt=""></td><td><h3><a href="https://blockstorm.hu">BlockStorm</a></h3><p>A Minecraft network whose plugins, web services and infrastructure are built and run by our team.</p><p><a href="https://blockstorm.hu"><b>blockstorm.hu ↗</b></a> &nbsp;·&nbsp; <a href="https://github.com/BlockStormHU"><b>BlockStorm on GitHub ↗</b></a> &nbsp;·&nbsp; <a href="https://github.com/BlockStormHU?q=fork"><b>Our open-source forks ↗</b></a></p></td></tr>
+<tr><td width="72" align="center"><img src="assets/icon-bolt.svg" width="56" height="56" alt=""></td><td><h3><a href="https://blockstorm.hu">BlockStorm</a></h3><p>A Minecraft network whose plugins, web services and infrastructure are built and run by our team.</p><p><a href="https://blockstorm.hu"><b>blockstorm.hu ↗</b></a> &nbsp;·&nbsp; <a href="https://github.com/BlockStormHU"><b>BlockStorm on GitHub ↗</b></a></p></td></tr>
 <tr><td width="72" align="center"><img src="assets/icon-agents.svg" width="56" height="56" alt=""></td><td><h3>Dispatch</h3><p>A platform for coding agents: each agent session runs in its own rootless container, started and followed from the browser.</p></td></tr>
 <tr><td width="72" align="center"><img src="assets/icon-web.svg" width="56" height="56" alt=""></td><td><h3>StormSolutions Web</h3><p>Our landing page: a static, bilingual site served by a zero-dependency Node.js server in one locked-down container, with no browser JavaScript.</p></td></tr>
 </table>

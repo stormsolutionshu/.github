@@ -357,7 +357,6 @@ const PROJECTS = [
     links: [
       ['blockstorm.hu', SITE.links.blockstorm],
       ['BlockStorm on GitHub', 'https://github.com/BlockStormHU'],
-      ['Our open-source forks', 'https://github.com/BlockStormHU?q=fork'],
     ],
   },
   {
