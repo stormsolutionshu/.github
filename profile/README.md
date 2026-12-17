@@ -4,22 +4,6 @@
 
 <!-- stats:start (written by scripts/profile.mjs) -->
 <img src="assets/stats.svg" width="100%" alt="StormSolutions by the numbers: 21 projects, 9 Minecraft plugins, 6 web apps, 4 panel extensions, 12 languages, 5 public forks. First-party code by language: Java 59.3%, TypeScript 27.4%, Python 4.2%, JavaScript 2.8%, CSS 2.6%, Other 3.7%.">
-
-<details>
-<summary>The numbers as a table</summary>
-
-| Language | Share of first-party code |
-|---|---:|
-| Java | 59.3% |
-| TypeScript | 27.4% |
-| Python | 4.2% |
-| JavaScript | 2.8% |
-| CSS | 2.6% |
-| Other (Shell, Jinja, Rust, HTML, Dockerfile, Kotlin, PLpgSQL) | 3.7% |
-
-GitHub language bytes of the first-party repositories in this organization and in BlockStormHU, on 2026-12-17. Forks and archived repositories are excluded. Regenerate with `node scripts/profile.mjs`.
-
-</details>
 <!-- stats:end -->
 
 <img src="assets/what-we-do.svg" width="100%" alt="What we do. A small team that owns the whole system, from the hardware to the gameplay. Game server operations: we host and run game servers on our own infrastructure. Plugin and software development: custom Minecraft plugins built on a shared core library, plus web applications and Discord bots. Infrastructure and DevOps: servers, networking and firewalls managed as code with Ansible, containerised services and continuous integration on every change. Open source: we maintain public forks of the projects we depend on.">

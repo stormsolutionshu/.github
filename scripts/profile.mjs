@@ -527,22 +527,7 @@ function footer() {
 // ------------------------------------------------------------------ README
 
 function statsBlock(data, tilesText, shares) {
-  const rows = data.languages.map((s) => `| ${s.name === 'Other' ? `Other (${s.includes.join(', ')})` : s.name} | ${s.percent.toFixed(1)}% |`);
-  return [
-    `<img src="assets/stats.svg" width="100%" alt="${esc(`StormSolutions by the numbers: ${tilesText}. First-party code by language: ${shares}.`)}">`,
-    '',
-    '<details>',
-    '<summary>The numbers as a table</summary>',
-    '',
-    '| Language | Share of first-party code |',
-    '|---|---:|',
-    ...rows,
-    '',
-    `GitHub language bytes of the first-party repositories in this organization and in BlockStormHU, on ${data.date}. ` +
-      'Forks and archived repositories are excluded. Regenerate with `node scripts/profile.mjs`.',
-    '',
-    '</details>',
-  ].join('\n');
+  return `<img src="assets/stats.svg" width="100%" alt="${esc(`StormSolutions by the numbers: ${tilesText}. First-party code by language: ${shares}.`)}">`;
 }
 
 function updateReadme(block) {
