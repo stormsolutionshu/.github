@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" role="img" aria-labelledby="t d">
+<title id="t">StormSolutions by the numbers, 2026-12-17</title>
+<desc id="d">21 projects, 9 minecraft plugins, 6 web apps, 4 panel extensions, 12 languages, 5 public forks. First-party code by language: Java 60.0%, TypeScript 27.7%, Python 4.3%, CSS 2.2%, JavaScript 2.1%, Other 3.7%.</desc>
+<defs><clipPath id="bar"><rect x="32" y="184" width="816" height="12" rx="4"/></clipPath></defs>
+<path d="M19,1 H861 L879,19 V281 L861,299 H19 L1,281 V19 Z" fill="#0d1626" stroke="#233a5c" stroke-width="1.5"/>
+<text x="32" y="40" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" letter-spacing="1.6" fill="#19e3f2">STORMSOLUTIONS · BY THE NUMBERS</text>
+<text x="848" y="40" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#a9bbd0">snapshot 2026-12-17</text>
+<path d="M40.0,60 H150.0 L158.0,68 V136 L150.0,144 H40.0 L32.0,136 V68 Z" fill="#13213a"/>
+<text x="48.0" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#e8f1fa">21</text>
+<text x="48.0" y="128" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#a9bbd0">Projects</text>
+<path d="M178.0,60 H288.0 L296.0,68 V136 L288.0,144 H178.0 L170.0,136 V68 Z" fill="#13213a"/>
+<text x="186.0" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#e8f1fa">9</text>
+<text x="186.0" y="128" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#a9bbd0">Minecraft plugins</text>
+<path d="M316.0,60 H426.0 L434.0,68 V136 L426.0,144 H316.0 L308.0,136 V68 Z" fill="#13213a"/>
+<text x="324.0" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#e8f1fa">6</text>
+<text x="324.0" y="128" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#a9bbd0">Web apps</text>
+<path d="M454.0,60 H564.0 L572.0,68 V136 L564.0,144 H454.0 L446.0,136 V68 Z" fill="#13213a"/>
+<text x="462.0" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#e8f1fa">4</text>
+<text x="462.0" y="128" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#a9bbd0">Panel extensions</text>
+<path d="M592.0,60 H702.0 L710.0,68 V136 L702.0,144 H592.0 L584.0,136 V68 Z" fill="#13213a"/>
+<text x="600.0" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#e8f1fa">12</text>
+<text x="600.0" y="128" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#a9bbd0">Languages</text>
+<path d="M730.0,60 H840.0 L848.0,68 V136 L840.0,144 H730.0 L722.0,136 V68 Z" fill="#13213a"/>
+<text x="738.0" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#e8f1fa">5</text>
+<text x="738.0" y="128" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#a9bbd0">Public forks</text>
+<text x="32" y="172" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#e8f1fa">First-party code by language</text>
+<g clip-path="url(#bar)"><rect x="32.00" y="184" width="487.32" height="12" fill="#338ced"/><rect x="521.32" y="184" width="224.38" height="12" fill="#e76624"/><rect x="747.70" y="184" width="32.88" height="12" fill="#00a888"/><rect x="782.58" y="184" width="16.24" height="12" fill="#d28e05"/><rect x="800.81" y="184" width="14.93" height="12" fill="#e24d8b"/><rect x="817.74" y="184" width="28.26" height="12" fill="#5f7089"/></g>
+<rect x="32" y="216" width="10" height="10" rx="2" fill="#338ced"/>
+<text x="48" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#e8f1fa">Java <tspan fill="#a9bbd0">60.0%</tspan></text>
+<rect x="148.0" y="216" width="10" height="10" rx="2" fill="#e76624"/>
+<text x="164.0" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#e8f1fa">TypeScript <tspan fill="#a9bbd0">27.7%</tspan></text>
+<rect x="308.4" y="216" width="10" height="10" rx="2" fill="#00a888"/>
+<text x="324.4" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#e8f1fa">Python <tspan fill="#a9bbd0">4.3%</tspan></text>
+<rect x="431.79999999999995" y="216" width="10" height="10" rx="2" fill="#d28e05"/>
+<text x="447.79999999999995" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#e8f1fa">CSS <tspan fill="#a9bbd0">2.2%</tspan></text>
+<rect x="533.0" y="216" width="10" height="10" rx="2" fill="#e24d8b"/>
+<text x="549.0" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#e8f1fa">JavaScript <tspan fill="#a9bbd0">2.1%</tspan></text>
+<rect x="686.0" y="216" width="10" height="10" rx="2" fill="#5f7089"/>
+<text x="702.0" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#e8f1fa">Other <tspan fill="#a9bbd0">3.7%</tspan></text>
+<text x="32" y="274" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Helvetica,Arial,sans-serif" font-size="11" fill="#a9bbd0">GitHub language bytes of 19 first-party repositories (forks and archived ones excluded); 2 with no language data on their default branch yet are not counted.</text>
+</svg>

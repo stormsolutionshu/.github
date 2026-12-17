@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-17",
+  "projects": 21,
+  "kinds": {
+    "Minecraft plugins": 9,
+    "Web apps": 6,
+    "Panel extensions": 4,
+    "Discord bots": 1,
+    "Infrastructure": 1
+  },
+  "forks": [
+    "blockstormhu/mc-fastasyncworldedit-legacy-fork",
+    "blockstormhu/mc-gen-splitting-fork",
+    "blockstormhu/mc-intave-fork",
+    "blockstormhu/mc-phantomworlds-fork",
+    "blockstormhu/mc-znpcsplus-fork"
+  ],
+  "languages": [
+    {
+      "name": "Java",
+      "bytes": 5575625,
+      "percent": 60.0
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 2579592,
+      "percent": 27.7
+    },
+    {
+      "name": "Python",
+      "bytes": 397398,
+      "percent": 4.3
+    },
+    {
+      "name": "CSS",
+      "bytes": 207793,
+      "percent": 2.2
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 192869,
+      "percent": 2.1
+    },
+    {
+      "name": "Other",
+      "bytes": 344809,
+      "includes": [
+        "Shell",
+        "Jinja",
+        "Rust",
+        "HTML",
+        "Dockerfile",
+        "Kotlin",
+        "PLpgSQL"
+      ],
+      "percent": 3.7
+    }
+  ],
+  "language_count": 12,
+  "without_code": [
+    "blockstormhu/web-atlas",
+    "stormsolutionshu/web-stormsolutions"
+  ]
+}

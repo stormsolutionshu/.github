@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a bug, then set its priority with a label.
+body:
+  - type: input
+    attributes:
+      label: "Version:"
+      description: "The version, release or commit of the project where the bug happens."
+      placeholder: "e.g. v1.2.0, or the commit 1a2b3c4"
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Where does the bug happen?
+      options:
+        - Production
+        - A test or staging setup
+        - A local development setup
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: "Browser or client:"
+      description: "Only for something with a user interface."
+      placeholder: "e.g. Firefox 140 on Windows 11"
+    validations:
+      required: false
+  - type: checkboxes
+    attributes:
+      label: How was the bug found?
+      description: Select how the bug came to light.
+      options:
+        - label: Reported by a user
+          required: false
+        - label: Reported by a tester
+          required: false
+        - label: Reported by a team member
+          required: false
+        - label: Noticed by a developer
+          required: false
+  - type: textarea
+    attributes:
+      label: "How exactly can the bug be reproduced?"
+      description: "Describe briefly, but with attention to detail, how the bug happens."
+      placeholder: "Step-by-step description of how to trigger the bug, ideally with a screenshot or video."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What is the exact error message?"
+      description: "Paste the error message as text or as a screenshot. Leave out passwords, tokens and personal data."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What should happen instead?"
+      description: "If needed, describe the expected behaviour without the bug."
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: "Other information"
+      description: Anything else you think could be important.
