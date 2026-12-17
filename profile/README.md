@@ -58,7 +58,7 @@ What we build and run ourselves.
 
 ## What we build with
 
-The languages, platforms and tools we actually use across our repositories.
+The languages, platforms and tools our active projects use, detected from our repositories every day.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/tech-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/tech-light.svg"><img src="assets/tech-light.svg" width="100%" alt="The technologies we use, by category: Languages: Java, TypeScript, Rust, Python; Minecraft platform: Purpur, Folia, Paper, Carbon, Velocity, PacketEvents; Web &amp; applications: Node.js, Fastify, React, Angular, Vite, Axum, WebRTC, discord.js; Data stores: MySQL, MariaDB, Redis; Build &amp; CI/CD: Gradle, Docker, GitHub Actions, Reposilite; Infrastructure &amp; operations: Ansible, Calagopus, Nginx, WireGuard, nftables, Restic, Zabbix, Cloudflare, Let's Encrypt, Debian."></picture>
 
