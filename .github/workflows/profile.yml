@@ -1,0 +1,206 @@
+# Regenerates the organization profile (profile/README.md and profile/assets/) with scripts/profile.mjs and
+# commits it to main when something changed. Generated files only: everything else reaches main through a pull
+# request (see AGENTS.md).
+#
+# Two jobs, because generating runs code from the landing page repository: `generate` has no write access, and
+# `publish`, which can push, runs nothing but this repository's code. It checks every file it publishes for
+# private repository names.
+#
+# Reads private repositories through two GitHub Apps, StormSolutions' and BlockStorm's, whose keys live in the
+# `stats` environment, which only main may use. Never add a pull_request trigger. Logs of this repository are
+# public, so nothing here may print repository names: the landing page repository is named only by the
+# LANDING_PAGE_REPOSITORY variable, masked before anything else runs.
+name: Profile
+
+on:
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/**
+      - profile/logos/**
+      - profile/assets/badges/**
+      - .github/workflows/profile.yml
+
+permissions: {}
+
+concurrency:
+  group: profile
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: stats # holds the App keys; deployment branches: main only
+    permissions:
+      contents: read
+    steps:
+      - name: Hide the landing page repository name
+        env:
+          LANDING_PAGE: ${{ vars.LANDING_PAGE_REPOSITORY }}
+        run: |
+          if [ -z "$LANDING_PAGE" ]; then
+            echo "::error::Set the LANDING_PAGE_REPOSITORY variable in the stats environment (see AGENTS.md)."
+            exit 1
+          fi
+          echo "::add-mask::$LANDING_PAGE"
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Unit tests
+        run: node --test scripts/
+
+      - name: Require the Apps
+        env:
+          STORMSOLUTIONS_ID: ${{ vars.STORMSOLUTIONS_APP_CLIENT_ID }}
+          BLOCKSTORM_ID: ${{ vars.BLOCKSTORM_APP_CLIENT_ID }}
+          HAS_STORMSOLUTIONS_KEY: ${{ secrets.STORMSOLUTIONS_APP_PRIVATE_KEY != '' }}
+          HAS_BLOCKSTORM_KEY: ${{ secrets.BLOCKSTORM_APP_PRIVATE_KEY != '' }}
+        run: |
+          if [ -z "$STORMSOLUTIONS_ID" ] || [ -z "$BLOCKSTORM_ID" ] || [ "$HAS_STORMSOLUTIONS_KEY" != "true" ] || [ "$HAS_BLOCKSTORM_KEY" != "true" ]; then
+            echo "::error::Set the App client IDs and private keys in the stats environment (see AGENTS.md)."
+            exit 1
+          fi
+
+      - name: StormSolutions token (metadata)
+        id: stormsolutions
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.STORMSOLUTIONS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.STORMSOLUTIONS_APP_PRIVATE_KEY }}
+          owner: stormsolutionshu
+          permission-metadata: read
+
+      - name: Landing page token (contents of that repository only)
+        id: web
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.STORMSOLUTIONS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.STORMSOLUTIONS_APP_PRIVATE_KEY }}
+          owner: stormsolutionshu
+          repositories: ${{ vars.LANDING_PAGE_REPOSITORY }}
+          permission-contents: read
+
+      - name: BlockStorm token (metadata)
+        id: blockstorm
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BLOCKSTORM_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BLOCKSTORM_APP_PRIVATE_KEY }}
+          owner: blockstormhu
+          permission-metadata: read
+
+      - name: Check out the landing page
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: stormsolutionshu/${{ vars.LANDING_PAGE_REPOSITORY }}
+          token: ${{ steps.web.outputs.token }}
+          path: web
+          persist-credentials: false
+
+      - name: Generate the profile
+        env:
+          PROFILE_TOKEN_STORMSOLUTIONSHU: ${{ steps.stormsolutions.outputs.token }}
+          PROFILE_TOKEN_BLOCKSTORMHU: ${{ steps.blockstorm.outputs.token }}
+        run: node scripts/profile.mjs --web web
+
+      - name: Hand the profile to the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: profile
+          path: |
+            profile/README.md
+            profile/assets/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: generate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: stats # the App keys, for the leak check
+    permissions:
+      contents: write # commit the regenerated profile to main
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Take the generated profile
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: profile
+          path: ${{ runner.temp }}/profile
+
+      - name: Replace the profile with it
+        env:
+          NEW: ${{ runner.temp }}/profile
+        run: |
+          set -euo pipefail
+          test -f "$NEW/README.md" && test -d "$NEW/assets"
+          rm -rf profile/README.md profile/assets
+          cp "$NEW/README.md" profile/README.md
+          cp -R "$NEW/assets" profile/assets
+
+      - name: StormSolutions token (metadata)
+        id: stormsolutions
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.STORMSOLUTIONS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.STORMSOLUTIONS_APP_PRIVATE_KEY }}
+          owner: stormsolutionshu
+          permission-metadata: read
+
+      - name: BlockStorm token (metadata)
+        id: blockstorm
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BLOCKSTORM_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BLOCKSTORM_APP_PRIVATE_KEY }}
+          owner: blockstormhu
+          permission-metadata: read
+
+      - name: Check for private repository names
+        env:
+          PROFILE_TOKEN_STORMSOLUTIONSHU: ${{ steps.stormsolutions.outputs.token }}
+          PROFILE_TOKEN_BLOCKSTORMHU: ${{ steps.blockstorm.outputs.token }}
+        run: node scripts/check-leaks.mjs
+
+      - name: Commit what changed
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -A profile
+          if git diff --cached --quiet; then
+            echo "Profile unchanged."
+            exit 0
+          fi
+          git -c core.hooksPath=/dev/null \
+              -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "chore(profile): refresh the profile"
+          basic="$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$basic"
+          # Passed through the environment, not the command line, so it stays out of the process list.
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic" \
+            git -c core.hooksPath=/dev/null push --quiet "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:main

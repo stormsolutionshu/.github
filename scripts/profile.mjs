@@ -14,24 +14,32 @@
  * The numbers are read with the GitHub CLI (`gh`, signed in with read access to the private
  * repositories) and count first-party code only: forks, archived repositories and the `.github` and
  * `.github-private` profile repositories are left out. Never edit the README or the images by hand.
+ * .github/workflows/profile.yml runs this every day and commits what changed (see AGENTS.md).
  *
- *   node scripts/profile.mjs [--web <path to StormSolutions-Web>]
- *   (default: ../../Webs/StormSolutions-Web from this repository, as in ~/Projects/StormSolutions)
+ *   node scripts/profile.mjs [--web <path to StormSolutions-Web>] [--badges]
+ *   --web     default: ../../Webs/StormSolutions-Web from this repository, as in ~/Projects/StormSolutions
+ *   --badges  redraw the badges with shields.io (after changing TECH); otherwise the committed ones are used
+ *
+ * In CI each organization is read with its own token, PROFILE_TOKEN_<ORG> (e.g. PROFILE_TOKEN_BLOCKSTORMHU);
+ * without one, gh uses its signed-in account. Nothing is published if an output contains the name or the
+ * description of a private repository, and no message ever names one: CI logs of this repository are public.
  */
 
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ORGS, ghJson, listRepos, secretRepos } from './github.mjs';
+import { findLeaks } from './leaks.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = join(ROOT, 'profile', 'assets');
 const README = join(ROOT, 'profile', 'README.md');
-const ORGS = ['stormsolutionshu', 'blockstormhu'];
 const TOP_LANGUAGES = 5;
 const WIDTH = 960;
 
+const BADGES = process.argv.includes('--badges');
 const webArg = process.argv.indexOf('--web');
+if (webArg > 0 && !process.argv[webArg + 1]) throw new Error('--web needs the path of the landing page');
 const WEB = resolve(webArg > 0 ? process.argv[webArg + 1] : join(ROOT, '..', '..', 'Webs', 'StormSolutions-Web'));
 const { logoSvg } = await import(pathToFileURL(join(WEB, 'src', 'logo.mjs')).href);
 const SITE = JSON.parse(readFileSync(join(WEB, 'src', 'site.config.json'), 'utf8'));
@@ -162,15 +170,13 @@ const MOTION = `<style>
 
 // ------------------------------------------------------------------ data
 
-function gh(...args) {
-  return execFileSync('gh', args, { encoding: 'utf8', timeout: 60_000 });
-}
-
 function collect() {
   const firstParty = [];
   const forks = [];
+  const secret = [];
   for (const org of ORGS) {
-    const repos = JSON.parse(gh('repo', 'list', org, '--limit', '500', '--json', 'name,isFork,isArchived,visibility'));
+    const repos = listRepos(org);
+    secret.push(...secretRepos(repos));
     for (const repo of repos) {
       // .github and .github-private hold organization profiles, not projects.
       if (repo.isArchived || repo.name === '.github' || repo.name === '.github-private') continue;
@@ -194,7 +200,7 @@ function collect() {
   for (const [org, name] of firstParty) {
     const kind = KINDS.find(([, match]) => match(name));
     if (kind) kinds[kind[0]] += 1;
-    const repoLanguages = JSON.parse(gh('api', `repos/${org}/${name}/languages`));
+    const repoLanguages = ghJson(org, 'api', `repos/${org}/${name}/languages`);
     if (Object.keys(repoLanguages).length === 0) withoutCode += 1;
     for (const [language, size] of Object.entries(repoLanguages)) languages.set(language, (languages.get(language) ?? 0) + size);
   }
@@ -204,7 +210,7 @@ function collect() {
   const rest = ranked.slice(TOP_LANGUAGES);
   if (rest.length) shares.push({ name: 'Other', bytes: rest.reduce((a, [, b]) => a + b, 0), includes: rest.map(([name]) => name) });
   for (const share of shares) share.percent = Math.round((1000 * share.bytes) / total) / 10;
-  return {
+  const stats = {
     date: new Date().toISOString().slice(0, 10),
     projects: firstParty.length,
     kinds,
@@ -214,6 +220,7 @@ function collect() {
     // Only the count: the names of private repositories stay out of this public repository.
     without_code: withoutCode,
   };
+  return { stats, secret };
 }
 
 // ------------------------------------------------------------------ art (images with no words)
@@ -406,8 +413,7 @@ function badgeInk(name, color) {
 const badgeFile = (name) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.svg`;
 
 /** Draws each technology's badge with shields.io and keeps it in the repository, so the page needs no service. */
-async function writeBadges() {
-  const dir = join(ASSETS, 'badges');
+async function writeBadges(dir) {
   mkdirSync(dir, { recursive: true });
   for (const [name, t] of Object.entries(TECH)) {
     const ink = badgeInk(name, t.color);
@@ -648,10 +654,34 @@ function readme(data) {
 
 // ------------------------------------------------------------------ write
 
-const data = collect();
+const STATS = join(ASSETS, 'stats.json');
+const statsJson = (d) => `${JSON.stringify({ ...d, languages: d.languages.map(({ colour, ...s }) => s) }, null, 2)}\n`;
+
+const { stats: data, secret } = collect();
 data.languages.forEach((s, i) => (s.colour = s.name === 'Other' ? OTHER : SERIES[i]));
-rmSync(ASSETS, { recursive: true, force: true });
+
+// The snapshot keeps its date while the numbers stay the same, so a run that changes nothing commits nothing.
+if (existsSync(STATS)) {
+  const previous = JSON.parse(readFileSync(STATS, 'utf8'));
+  if (statsJson({ ...previous, date: '' }) === statsJson({ ...data, date: '' })) data.date = previous.date;
+}
+
 mkdirSync(ASSETS, { recursive: true });
+if (BADGES) {
+  // Drawn into a new folder that replaces the old one only when every badge succeeded.
+  const fresh = join(ASSETS, 'badges.new');
+  rmSync(fresh, { recursive: true, force: true });
+  await writeBadges(fresh);
+  rmSync(join(ASSETS, 'badges'), { recursive: true, force: true });
+  renameSync(fresh, join(ASSETS, 'badges'));
+}
+for (const [, items] of techGroups()) {
+  for (const name of items) {
+    if (!TECH[name]) throw new Error(`the landing page lists ${name}, which TECH does not have: add it, then run with --badges`);
+    if (!existsSync(join(ASSETS, 'badges', badgeFile(name)))) throw new Error(`there is no badge for ${name}: run with --badges`);
+  }
+}
+
 const files = {
   'hero.svg': heroArt(),
   'divider.svg': dividerArt(),
@@ -661,10 +691,17 @@ const files = {
   ...Object.fromEntries(['operations', 'development', 'infrastructure', 'openSource'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
   ...Object.fromEntries(['secure', 'automated', 'lasting'].map((k, i) => [`icon-${k}.svg`, iconArt(k, i + 1)])),
   ...Object.fromEntries(PROJECTS.map((p, i) => [`icon-${p.icon}.svg`, iconArt(p.icon, i + 1, { accent: i === 0 })])),
+  ...Object.fromEntries(Object.keys(GH).map((theme) => [`tech-${theme}.svg`, techArt(theme)])),
+  'stats.json': statsJson(data),
 };
-for (const [name, svg] of Object.entries(files)) writeFileSync(join(ASSETS, name), svg);
-await writeBadges();
-for (const theme of Object.keys(GH)) writeFileSync(join(ASSETS, `tech-${theme}.svg`), techArt(theme));
-writeFileSync(join(ASSETS, 'stats.json'), `${JSON.stringify({ ...data, languages: data.languages.map(({ colour, ...s }) => s) }, null, 2)}\n`);
-writeFileSync(README, readme(data));
-console.log(`wrote README.md, ${Object.keys(files).length} images and ${Object.keys(TECH).length} badges; ${data.projects} projects`);
+const outputs = { 'README.md': readme(data), ...Object.fromEntries(Object.entries(files).map(([name, text]) => [`assets/${name}`, text])) };
+const leaks = findLeaks(outputs, secret);
+if (leaks.length) {
+  for (const leak of leaks) console.error(`leak: ${leak}`);
+  throw new Error('not written: an output names a private repository');
+}
+// Only now are the old files replaced, so a failed run leaves the last good profile in place.
+for (const entry of readdirSync(ASSETS)) if (entry !== 'badges') rmSync(join(ASSETS, entry), { recursive: true, force: true });
+for (const [name, text] of Object.entries(files)) writeFileSync(join(ASSETS, name), text);
+writeFileSync(README, outputs['README.md']);
+console.log(`wrote README.md, ${Object.keys(files).length - 1} images and stats.json${BADGES ? `, ${Object.keys(TECH).length} badges` : ''}; ${data.projects} projects`);
