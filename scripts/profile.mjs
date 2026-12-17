@@ -454,13 +454,19 @@ function serviceText(key) {
   return text.replace(from, to);
 }
 
+/**
+ * GitHub links every image that is not already in a link to the image file itself; inside <picture> it does
+ * not, so the page's own art is not clickable. The badges keep their links to the technologies' sites.
+ */
+const still = (img) => `<picture>${img}</picture>`;
+
 function readme(data) {
   const T = TEXT;
-  const divider = '<img src="assets/divider.svg" width="100%" alt="">';
+  const divider = still('<img src="assets/divider.svg" width="100%" alt="">');
   const biggest = Object.entries(data.kinds).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const tiles = [['Projects', data.projects], ...biggest, ['Languages', data.language_count], ['Public forks', data.forks.length]];
   const legend = data.languages
-    .map((s, i) => `<img src="assets/swatch-${i}.svg" width="12" height="12" alt=""> ${esc(s.name === 'Other' ? `Other (${s.includes.join(', ')})` : s.name)} <b>${s.percent.toFixed(1)}%</b>`)
+    .map((s, i) => `${still(`<img src="assets/swatch-${i}.svg" width="12" height="12" alt="">`)} ${esc(s.name === 'Other' ? `Other (${s.includes.join(', ')})` : s.name)} <b>${s.percent.toFixed(1)}%</b>`)
     .join(' &nbsp; ');
   let note = `Language bytes from GitHub across ${data.projects - data.without_code} first-party repositories in this organization and in BlockStormHU, forks and archives excluded`;
   if (data.without_code) note += ` (${data.without_code} more ${data.without_code === 1 ? 'has' : 'have'} no language data yet)`;
@@ -481,7 +487,7 @@ function readme(data) {
     '',
     '<div align="center">',
     '',
-    '<img src="assets/hero.svg" width="100%" alt="The StormSolutions logo: a circuit chip with a lightning bolt">',
+    still('<img src="assets/hero.svg" width="100%" alt="The StormSolutions logo: a circuit chip with a lightning bolt">'),
     '',
     `<h1>We design it, build it and <a href="#what-we-do">keep it running</a>.</h1>`,
     '',
@@ -499,7 +505,7 @@ function readme(data) {
     ...tiles.map(([label, value]) => `<td align="center" width="${Math.floor(100 / tiles.length)}%"><h3>${value}</h3><sub>${esc(label.toUpperCase())}</sub></td>`),
     '</tr></table>',
     '',
-    '<img src="assets/languages.svg" width="100%" alt="">',
+    still('<img src="assets/languages.svg" width="100%" alt="">'),
     '',
     legend,
     '',
@@ -514,7 +520,7 @@ function readme(data) {
     '<table><tr>',
     ...services.map((key) => {
       const it = T.services.items[key];
-      return `<td valign="top" width="25%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><p>${esc(serviceText(key))}</p></td>`;
+      return `<td valign="top" width="25%">${still(`<img src="assets/icon-${key}.svg" width="56" height="56" alt="">`)}<br><b>${esc(it.title)}</b><p>${esc(serviceText(key))}</p></td>`;
     }),
     '</tr></table>',
     '',
@@ -528,7 +534,7 @@ function readme(data) {
     ...PROJECTS.map((p) => {
       const name = p.url ? `<a href="${p.url}">${esc(p.name)}</a>` : esc(p.name);
       const links = p.links ? `<p>${p.links.map(([label, url]) => `<a href="${url}"><b>${esc(label)} ↗</b></a>`).join(' &nbsp;·&nbsp; ')}</p>` : '';
-      return `<tr><td width="72" align="center"><img src="assets/icon-${p.icon}.svg" width="56" height="56" alt=""></td><td><h3>${name}</h3><p>${esc(p.text)}</p>${links}</td></tr>`;
+      return `<tr><td width="72" align="center">${still(`<img src="assets/icon-${p.icon}.svg" width="56" height="56" alt="">`)}</td><td><h3>${name}</h3><p>${esc(p.text)}</p>${links}</td></tr>`;
     }),
     '</table>',
     '',
@@ -549,7 +555,7 @@ function readme(data) {
     '<table><tr>',
     ...principles.map((key) => {
       const it = T.approach.items[key];
-      return `<td align="center" valign="top" width="33%"><img src="assets/icon-${key}.svg" width="56" height="56" alt=""><br><b>${esc(it.title)}</b><p>${esc(it.text)}</p></td>`;
+      return `<td align="center" valign="top" width="33%">${still(`<img src="assets/icon-${key}.svg" width="56" height="56" alt="">`)}<br><b>${esc(it.title)}</b><p>${esc(it.text)}</p></td>`;
     }),
     '</tr></table>',
     '',

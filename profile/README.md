@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="assets/hero.svg" width="100%" alt="The StormSolutions logo: a circuit chip with a lightning bolt">
+<picture><img src="assets/hero.svg" width="100%" alt="The StormSolutions logo: a circuit chip with a lightning bolt"></picture>
 
 <h1>We design it, build it and <a href="#what-we-do">keep it running</a>.</h1>
 
@@ -10,7 +10,7 @@
 
 </div>
 
-<img src="assets/divider.svg" width="100%" alt="">
+<picture><img src="assets/divider.svg" width="100%" alt=""></picture>
 
 ## By the numbers
 
@@ -25,36 +25,36 @@ A snapshot of the code we write and run, 2026-12-17.
 <td align="center" width="16%"><h3>5</h3><sub>PUBLIC FORKS</sub></td>
 </tr></table>
 
-<img src="assets/languages.svg" width="100%" alt="">
+<picture><img src="assets/languages.svg" width="100%" alt=""></picture>
 
-<img src="assets/swatch-0.svg" width="12" height="12" alt=""> Java <b>59.0%</b> &nbsp; <img src="assets/swatch-1.svg" width="12" height="12" alt=""> TypeScript <b>27.3%</b> &nbsp; <img src="assets/swatch-2.svg" width="12" height="12" alt=""> Python <b>4.8%</b> &nbsp; <img src="assets/swatch-3.svg" width="12" height="12" alt=""> JavaScript <b>2.7%</b> &nbsp; <img src="assets/swatch-4.svg" width="12" height="12" alt=""> CSS <b>2.6%</b> &nbsp; <img src="assets/swatch-5.svg" width="12" height="12" alt=""> Other (Shell, Jinja, Rust, HTML, Dockerfile, Kotlin, PLpgSQL) <b>3.7%</b>
+<picture><img src="assets/swatch-0.svg" width="12" height="12" alt=""></picture> Java <b>59.0%</b> &nbsp; <picture><img src="assets/swatch-1.svg" width="12" height="12" alt=""></picture> TypeScript <b>27.3%</b> &nbsp; <picture><img src="assets/swatch-2.svg" width="12" height="12" alt=""></picture> Python <b>4.8%</b> &nbsp; <picture><img src="assets/swatch-3.svg" width="12" height="12" alt=""></picture> JavaScript <b>2.7%</b> &nbsp; <picture><img src="assets/swatch-4.svg" width="12" height="12" alt=""></picture> CSS <b>2.6%</b> &nbsp; <picture><img src="assets/swatch-5.svg" width="12" height="12" alt=""></picture> Other (Shell, Jinja, Rust, HTML, Dockerfile, Kotlin, PLpgSQL) <b>3.7%</b>
 
 <sub>Language bytes from GitHub across 20 first-party repositories in this organization and in BlockStormHU, forks and archives excluded (1 more has no language data yet).</sub>
 
-<img src="assets/divider.svg" width="100%" alt="">
+<picture><img src="assets/divider.svg" width="100%" alt=""></picture>
 
 ## What we do
 
 A small team that owns the whole system, from the hardware to the gameplay.
 
 <table><tr>
-<td valign="top" width="25%"><img src="assets/icon-operations.svg" width="56" height="56" alt=""><br><b>Game server operations</b><p>We host and run game servers on our own infrastructure: the proxies, the game instances and the panel that manages them.</p></td>
-<td valign="top" width="25%"><img src="assets/icon-development.svg" width="56" height="56" alt=""><br><b>Plugin &amp; software development</b><p>Custom Minecraft plugins built on a shared core library, plus web applications and Discord bots.</p></td>
-<td valign="top" width="25%"><img src="assets/icon-infrastructure.svg" width="56" height="56" alt=""><br><b>Infrastructure &amp; DevOps</b><p>Servers, networking and firewalls managed as code, containerised services and continuous integration on every change.</p></td>
-<td valign="top" width="25%"><img src="assets/icon-openSource.svg" width="56" height="56" alt=""><br><b>Open source</b><p>We maintain public forks of the projects we depend on and keep our improvements available to everyone.</p></td>
+<td valign="top" width="25%"><picture><img src="assets/icon-operations.svg" width="56" height="56" alt=""></picture><br><b>Game server operations</b><p>We host and run game servers on our own infrastructure: the proxies, the game instances and the panel that manages them.</p></td>
+<td valign="top" width="25%"><picture><img src="assets/icon-development.svg" width="56" height="56" alt=""></picture><br><b>Plugin &amp; software development</b><p>Custom Minecraft plugins built on a shared core library, plus web applications and Discord bots.</p></td>
+<td valign="top" width="25%"><picture><img src="assets/icon-infrastructure.svg" width="56" height="56" alt=""></picture><br><b>Infrastructure &amp; DevOps</b><p>Servers, networking and firewalls managed as code, containerised services and continuous integration on every change.</p></td>
+<td valign="top" width="25%"><picture><img src="assets/icon-openSource.svg" width="56" height="56" alt=""></picture><br><b>Open source</b><p>We maintain public forks of the projects we depend on and keep our improvements available to everyone.</p></td>
 </tr></table>
 
-<img src="assets/divider.svg" width="100%" alt="">
+<picture><img src="assets/divider.svg" width="100%" alt=""></picture>
 
 ## Projects
 
 What we build and run ourselves.
 
 <table>
-<tr><td width="72" align="center"><img src="assets/icon-bolt.svg" width="56" height="56" alt=""></td><td><h3><a href="https://blockstorm.hu">BlockStorm</a></h3><p>A Minecraft network whose plugins, web services and infrastructure are built and run by our team.</p><p><a href="https://blockstorm.hu"><b>blockstorm.hu ↗</b></a> &nbsp;·&nbsp; <a href="https://github.com/BlockStormHU"><b>BlockStorm on GitHub ↗</b></a></p></td></tr>
+<tr><td width="72" align="center"><picture><img src="assets/icon-bolt.svg" width="56" height="56" alt=""></picture></td><td><h3><a href="https://blockstorm.hu">BlockStorm</a></h3><p>A Minecraft network whose plugins, web services and infrastructure are built and run by our team.</p><p><a href="https://blockstorm.hu"><b>blockstorm.hu ↗</b></a> &nbsp;·&nbsp; <a href="https://github.com/BlockStormHU"><b>BlockStorm on GitHub ↗</b></a></p></td></tr>
 </table>
 
-<img src="assets/divider.svg" width="100%" alt="">
+<picture><img src="assets/divider.svg" width="100%" alt=""></picture>
 
 ## What we build with
 
@@ -69,12 +69,12 @@ The languages, platforms and tools we actually use across our repositories.
 <tr><td width="200"><sub><b>INFRASTRUCTURE &amp; OPERATIONS</b></sub></td><td><a href="https://www.ansible.com/"><img src="assets/badges/ansible.svg" height="24" alt="Ansible"></a> <a href="https://pelican.dev/"><img src="assets/badges/pelican.svg" height="24" alt="Pelican"></a> <a href="https://calagopus.com/"><img src="assets/badges/calagopus.svg" height="24" alt="Calagopus"></a> <a href="https://nginx.org/"><img src="assets/badges/nginx.svg" height="24" alt="Nginx"></a> <a href="https://www.wireguard.com/"><img src="assets/badges/wireguard.svg" height="24" alt="WireGuard"></a> <a href="https://netfilter.org/projects/nftables/"><img src="assets/badges/nftables.svg" height="24" alt="nftables"></a> <a href="https://restic.net/"><img src="assets/badges/restic.svg" height="24" alt="Restic"></a> <a href="https://www.zabbix.com/"><img src="assets/badges/zabbix.svg" height="24" alt="Zabbix"></a> <a href="https://www.cloudflare.com/"><img src="assets/badges/cloudflare.svg" height="24" alt="Cloudflare"></a> <a href="https://letsencrypt.org/"><img src="assets/badges/let-s-encrypt.svg" height="24" alt="Let's Encrypt"></a> <a href="https://www.debian.org/"><img src="assets/badges/debian.svg" height="24" alt="Debian"></a></td></tr>
 </table>
 
-<img src="assets/divider.svg" width="100%" alt="">
+<picture><img src="assets/divider.svg" width="100%" alt=""></picture>
 
 ## How we work
 
 <table><tr>
-<td align="center" valign="top" width="33%"><img src="assets/icon-secure.svg" width="56" height="56" alt=""><br><b>Secure by default</b><p>Security is not an afterthought: services run with the least privilege they need, and changes are reviewed before they ship.</p></td>
-<td align="center" valign="top" width="33%"><img src="assets/icon-automated.svg" width="56" height="56" alt=""><br><b>Automation first</b><p>Builds, tests and deployments are automated, so every release is repeatable and predictable.</p></td>
-<td align="center" valign="top" width="33%"><img src="assets/icon-lasting.svg" width="56" height="56" alt=""><br><b>Built to last</b><p>We prefer simple, well-documented systems we can maintain for years over quick fixes.</p></td>
+<td align="center" valign="top" width="33%"><picture><img src="assets/icon-secure.svg" width="56" height="56" alt=""></picture><br><b>Secure by default</b><p>Security is not an afterthought: services run with the least privilege they need, and changes are reviewed before they ship.</p></td>
+<td align="center" valign="top" width="33%"><picture><img src="assets/icon-automated.svg" width="56" height="56" alt=""></picture><br><b>Automation first</b><p>Builds, tests and deployments are automated, so every release is repeatable and predictable.</p></td>
+<td align="center" valign="top" width="33%"><picture><img src="assets/icon-lasting.svg" width="56" height="56" alt=""></picture><br><b>Built to last</b><p>We prefer simple, well-documented systems we can maintain for years over quick fixes.</p></td>
 </tr></table>
