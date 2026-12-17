@@ -501,7 +501,7 @@ function stats(data) {
     lx += 16 + textWidth(label, 14) + 26;
   }
   let note = `Language bytes from GitHub across ${data.projects - data.without_code} first-party repositories, forks and archives excluded`;
-  if (data.without_code) note += ` (${data.without_code} more have no language data yet)`;
+  if (data.without_code) note += ` (${data.without_code} more ${data.without_code === 1 ? 'has' : 'have'} no language data yet)`;
   const [noteText, noteH] = textBlock(wrap(`${note}.`, WIDTH - 120, 12.5), { x: 48, y: ly + 36, size: 12.5, lineHeight: 1.5 });
   out += noteText;
   const H = ly + 36 + noteH + 28;
