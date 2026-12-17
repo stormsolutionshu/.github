@@ -6,7 +6,8 @@
  * GitHub strips CSS, scripts and inline SVG from READMEs, so every word is real Markdown/HTML text
  * (selectable, with real links) and the site's look and motion live in images without words: the hero
  * chip with its circuit, small chips with pins for icons, traces with flowing current between sections
- * and the language bar. The logo comes from the landing page's own code (src/logo.mjs), the text from its
+ * and the language bar. The one exception is the technology card (tech.svg), which shows the badges in one
+ * image like the BlockStorm profile; its alt text names every technology. The logo comes from the landing page's own code (src/logo.mjs), the text from its
  * translations and technologies; the colours, traces and icons below are copied from its site.css and
  * page.mjs: keep them in step when the site changes.
  *
@@ -148,13 +149,15 @@ const MOTION = `<style>
 .flow{animation:flow 4.5s linear infinite}
 .grow{transform-box:fill-box;transform-origin:left;animation:grow 900ms ${EASE} backwards}
 .glow-frame{opacity:0;animation:glow-frame 3.2s ease-in-out infinite alternate}
+.rise{animation:rise 600ms ${EASE} backwards}
 @keyframes power-on{from{opacity:0;transform:scale(.94)}}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes glow-frame{from{opacity:0}to{opacity:.85}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes current{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
 @keyframes flow{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
-@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame{animation:none}.flow,.glow-frame{opacity:0}}
+@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame,.rise{animation:none}.flow,.glow-frame{opacity:0}}
 </style>`;
 
 // ------------------------------------------------------------------ data
@@ -314,8 +317,8 @@ const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12
 // ------------------------------------------------------------------ README (real text)
 
 /**
- * Every technology as its official name and logo on a badge, linking to its official site (all links checked
- * on 2026-12-17). `logo` is a Simple Icons slug; `file` is the project's own logo in profile/logos/, where
+ * Every technology as its official name and logo on a badge, shown on the technology card (tech.svg).
+ * `logo` is a Simple Icons slug; `file` is the project's own logo in profile/logos/, where
  * Simple Icons has none or has another project under that name (its "pelican" is the static site generator).
  * Axum has no logo of its own and shows Tokio's, the project it belongs to; PacketEvents has none at all.
  * Sources of the files: PaperMC/website (paper, folia, velocity), pelican-dev/panel (pelican), calagopus.com
@@ -338,44 +341,44 @@ const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12
  * colour; `writeBadges` checks it. The project's own logo files keep their colours.
  */
 const TECH = {
-  Java: { url: 'https://openjdk.org/', color: '000000', logo: 'openjdk' },
-  TypeScript: { url: 'https://www.typescriptlang.org/', color: '3178C6', logo: 'typescript' },
-  Rust: { url: 'https://www.rust-lang.org/', color: '000000', logo: 'rust' },
-  Python: { url: 'https://www.python.org/', color: '3776AB', logo: 'python' },
-  Purpur: { url: 'https://purpurmc.org/', color: '392955', file: 'purpur.png' },
-  Folia: { url: 'https://papermc.io/software/folia', color: '428EDA', file: 'folia.svg' },
-  Paper: { url: 'https://papermc.io/software/paper', color: '428EDA', file: 'paper.svg' },
-  Carbon: { url: 'https://refinedev.xyz/', color: 'F14F64', file: 'carbon.png' },
-  Velocity: { url: 'https://papermc.io/software/velocity', color: '428EDA', file: 'velocity.svg' },
-  PacketEvents: { url: 'https://github.com/retrooper/packetevents', color: '18181B' },
-  'Node.js': { url: 'https://nodejs.org/', color: '5FA04E', logo: 'nodedotjs' },
-  Fastify: { url: 'https://fastify.dev/', color: '000000', logo: 'fastify' },
-  React: { url: 'https://react.dev/', color: '61DAFB', logo: 'react' },
-  Angular: { url: 'https://angular.dev/', color: '0F0F11', logo: 'angular' },
-  Vite: { url: 'https://vite.dev/', color: '9135FF', logo: 'vite' },
-  Axum: { url: 'https://github.com/tokio-rs/axum', color: '000000', logo: 'tokio' },
-  WebRTC: { url: 'https://webrtc.org/', color: '333333', logo: 'webrtc' },
-  'discord.js': { url: 'https://discord.js.org/', color: '5865F2', logo: 'discorddotjs' },
-  MySQL: { url: 'https://www.mysql.com/', color: '4479A1', logo: 'mysql' },
-  MariaDB: { url: 'https://mariadb.org/', color: '003545', logo: 'mariadb' },
-  Redis: { url: 'https://redis.io/', color: 'FF4438', logo: 'redis' },
-  SQLite: { url: 'https://sqlite.org/', color: '003B57', logo: 'sqlite' },
-  Gradle: { url: 'https://gradle.org/', color: '02303A', logo: 'gradle' },
-  Maven: { url: 'https://maven.apache.org/', color: 'C71A36', logo: 'apachemaven' },
-  Docker: { url: 'https://www.docker.com/', color: '6172FF', logo: 'docker' },
-  'GitHub Actions': { url: 'https://github.com/features/actions', color: '2088FF', logo: 'githubactions' },
-  Reposilite: { url: 'https://reposilite.com/', color: '553C9A', file: 'reposilite.png' },
-  Ansible: { url: 'https://www.ansible.com/', color: 'EE0000', logo: 'ansible' },
-  Pelican: { url: 'https://pelican.dev/', color: '0E2132', file: 'pelican.svg' },
-  Calagopus: { url: 'https://calagopus.com/', color: '228BE6', file: 'calagopus.svg' },
-  Nginx: { url: 'https://nginx.org/', color: '009639', logo: 'nginx' },
-  WireGuard: { url: 'https://www.wireguard.com/', color: '88171A', logo: 'wireguard' },
-  nftables: { url: 'https://netfilter.org/projects/nftables/', color: '204A87', file: 'nftables.png' },
-  Restic: { url: 'https://restic.net/', color: '202020', file: 'restic.png' },
-  Zabbix: { url: 'https://www.zabbix.com/', color: 'D40000', file: 'zabbix.png' },
-  Cloudflare: { url: 'https://www.cloudflare.com/', color: 'F38020', logo: 'cloudflare' },
-  "Let's Encrypt": { url: 'https://letsencrypt.org/', color: '003A70', logo: 'letsencrypt' },
-  Debian: { url: 'https://www.debian.org/', color: 'A81D33', logo: 'debian' },
+  Java: { color: '000000', logo: 'openjdk' },
+  TypeScript: { color: '3178C6', logo: 'typescript' },
+  Rust: { color: '000000', logo: 'rust' },
+  Python: { color: '3776AB', logo: 'python' },
+  Purpur: { color: '392955', file: 'purpur.png' },
+  Folia: { color: '428EDA', file: 'folia.svg' },
+  Paper: { color: '428EDA', file: 'paper.svg' },
+  Carbon: { color: 'F14F64', file: 'carbon.png' },
+  Velocity: { color: '428EDA', file: 'velocity.svg' },
+  PacketEvents: { color: '18181B' },
+  'Node.js': { color: '5FA04E', logo: 'nodedotjs' },
+  Fastify: { color: '000000', logo: 'fastify' },
+  React: { color: '61DAFB', logo: 'react' },
+  Angular: { color: '0F0F11', logo: 'angular' },
+  Vite: { color: '9135FF', logo: 'vite' },
+  Axum: { color: '000000', logo: 'tokio' },
+  WebRTC: { color: '333333', logo: 'webrtc' },
+  'discord.js': { color: '5865F2', logo: 'discorddotjs' },
+  MySQL: { color: '4479A1', logo: 'mysql' },
+  MariaDB: { color: '003545', logo: 'mariadb' },
+  Redis: { color: 'FF4438', logo: 'redis' },
+  SQLite: { color: '003B57', logo: 'sqlite' },
+  Gradle: { color: '02303A', logo: 'gradle' },
+  Maven: { color: 'C71A36', logo: 'apachemaven' },
+  Docker: { color: '6172FF', logo: 'docker' },
+  'GitHub Actions': { color: '2088FF', logo: 'githubactions' },
+  Reposilite: { color: '553C9A', file: 'reposilite.png' },
+  Ansible: { color: 'EE0000', logo: 'ansible' },
+  Pelican: { color: '0E2132', file: 'pelican.svg' },
+  Calagopus: { color: '228BE6', file: 'calagopus.svg' },
+  Nginx: { color: '009639', logo: 'nginx' },
+  WireGuard: { color: '88171A', logo: 'wireguard' },
+  nftables: { color: '204A87', file: 'nftables.png' },
+  Restic: { color: '202020', file: 'restic.png' },
+  Zabbix: { color: 'D40000', file: 'zabbix.png' },
+  Cloudflare: { color: 'F38020', logo: 'cloudflare' },
+  "Let's Encrypt": { color: '003A70', logo: 'letsencrypt' },
+  Debian: { color: 'A81D33', logo: 'debian' },
 };
 
 /** WCAG 2.1 contrast ratio of two `RRGGBB` colours. */
@@ -430,6 +433,78 @@ async function writeBadges() {
     if (!svg.includes(`fill="#${t.color.toLowerCase()}"`)) throw new Error(`badge for ${name} came back without #${t.color}`);
     writeFileSync(join(dir, badgeFile(name)), svg);
   }
+}
+
+const FONT = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
+
+/** The technologies by group, as named in the README: [group label, technology names]. */
+const techGroups = () => SITE.technologies.map((g) => [TEXT.technologies.groups[g.id], g.items]);
+
+/** The README's description of the technology card: every technology, by group. */
+const techLabel = () =>
+  `The technologies we use, by category: ${techGroups()
+    .map(([label, items]) => `${label}: ${items.join(', ')}`)
+    .join('; ')}.`;
+
+/**
+ * The technology card: every badge in one image, one row per group, like the BlockStorm profile's tech card,
+ * in the site's design (a chamfered chip frame with mounting holes on the board pattern, the accent bar, and
+ * rows rising in one after another). The badges are the committed files, embedded, so the card loads nothing.
+ * Run after writeBadges().
+ */
+function techArt() {
+  const PAD = 28;
+  const LABEL_W = 236;
+  const TOP = 60;
+  const BADGE_H = 20;
+  const ROW_GAP = 8;
+  const GAP = 6;
+  const right = WIDTH - PAD;
+  const badgesX = PAD + LABEL_W;
+  let y = TOP;
+  let count = 0;
+  const rows = techGroups().map(([label, items], i) => {
+    let x = badgesX;
+    let line = y + 12;
+    let images = '';
+    for (const item of items) {
+      const svg = readFileSync(join(ASSETS, 'badges', badgeFile(item)), 'utf8');
+      const w = Number(/^<svg[^>]*?\swidth="([0-9.]+)"/.exec(svg)?.[1]);
+      if (!w) throw new Error(`badge for ${item} has no width`);
+      if (x + w > right && x > badgesX) {
+        x = badgesX;
+        line += BADGE_H + ROW_GAP;
+      }
+      images += `<image x="${n(x)}" y="${n(line)}" width="${w}" height="${BADGE_H}" href="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"><title>${esc(item)}</title></image>`;
+      x += w + GAP;
+      count += 1;
+    }
+    const row =
+      `<g class="rise" style="animation-delay:${200 + i * 90}ms">` +
+      `<path d="M${PAD} ${n(y)}H${right}" stroke="${C.border}"/>` +
+      `<text x="${PAD}" y="${n(y + 26)}" font-size="11" font-weight="600" letter-spacing=".6" fill="${C.muted}">${esc(label.toUpperCase())}</text>` +
+      `${images}</g>`;
+    y = line + BADGE_H + 12;
+    return row;
+  });
+  const H = y + 16;
+  const frame = chamfer(0.5, 0.5, WIDTH - 1, H - 1, 16);
+  const holes = [
+    [12, 12],
+    [WIDTH - 12, 12],
+    [12, H - 12],
+    [WIDTH - 12, H - 12],
+  ]
+    .map(([cx, cy]) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="3.5" fill="none" stroke="${C.hole}" stroke-width="1.5"/>`)
+    .join('');
+  const body =
+    `<path d="${frame}" fill="${C.surface}"/><path d="${frame}" fill="url(#tile)"/><path d="${frame}" fill="none" stroke="${C.border}"/>${holes}` +
+    `<rect class="grow" x="${PAD}" y="0.5" width="48" height="3" rx="1.5" fill="${C.accent}"/>` +
+    `<g font-family="${FONT}">` +
+    `<g class="rise"><text x="${PAD}" y="38" font-size="16" font-weight="600" fill="${C.text}">Technologies</text>` +
+    `<text x="${right}" y="38" font-size="12" text-anchor="end" fill="${C.muted}">${count} technologies</text></g>` +
+    `${rows.join('')}</g>`;
+  return art(WIDTH, H, body, techLabel());
 }
 
 const PROJECTS = [
@@ -487,14 +562,6 @@ function readme(data) {
 
   const services = ['operations', 'development', 'infrastructure', 'openSource'];
   const principles = ['secure', 'automated', 'lasting'];
-  const techRows = SITE.technologies
-    .map((g) => {
-      const tags = g.items
-        .map((item) => `<a href="${TECH[item].url}"><img src="assets/badges/${badgeFile(item)}" height="24" alt="${esc(item)}"></a>`)
-        .join(' ');
-      return `<tr><td width="200"><sub><b>${esc(T.technologies.groups[g.id].toUpperCase())}</b></sub></td><td>${tags}</td></tr>`;
-    })
-    .join('\n');
 
   return [
     '<!-- Generated by scripts/profile.mjs from the StormSolutions landing page: edit the script, not this file. -->',
@@ -561,9 +628,7 @@ function readme(data) {
     '',
     T.technologies.intro,
     '',
-    '<table>',
-    techRows,
-    '</table>',
+    still(`<img src="assets/tech.svg" width="100%" alt="${esc(techLabel())}">`),
     '',
     divider,
     '',
@@ -597,6 +662,7 @@ const files = {
 };
 for (const [name, svg] of Object.entries(files)) writeFileSync(join(ASSETS, name), svg);
 await writeBadges();
+writeFileSync(join(ASSETS, 'tech.svg'), techArt());
 writeFileSync(join(ASSETS, 'stats.json'), `${JSON.stringify({ ...data, languages: data.languages.map(({ colour, ...s }) => s) }, null, 2)}\n`);
 writeFileSync(README, readme(data));
 console.log(`wrote README.md, ${Object.keys(files).length} images and ${Object.keys(TECH).length} badges; ${data.projects} projects`);

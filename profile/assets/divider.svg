@@ -9,13 +9,15 @@
 .flow{animation:flow 4.5s linear infinite}
 .grow{transform-box:fill-box;transform-origin:left;animation:grow 900ms cubic-bezier(.2,.7,.2,1) backwards}
 .glow-frame{opacity:0;animation:glow-frame 3.2s ease-in-out infinite alternate}
+.rise{animation:rise 600ms cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes power-on{from{opacity:0;transform:scale(.94)}}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes glow-frame{from{opacity:0}to{opacity:.85}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes current{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
 @keyframes flow{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
-@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame{animation:none}.flow,.glow-frame{opacity:0}}
+@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame,.rise{animation:none}.flow,.glow-frame{opacity:0}}
 </style>
 <linearGradient id="current"><stop offset="0" stop-color="#19e3f2" stop-opacity="0"/><stop offset=".5" stop-color="#19e3f2"/><stop offset="1" stop-color="#19e3f2" stop-opacity="0"/></linearGradient><path d="M24 12H936" stroke="rgb(14 152 178 / 0.38)" stroke-width="2"/><circle cx="252" cy="12" r="3" fill="none" stroke="rgb(14 152 178 / 0.38)" stroke-width="1.5"/><circle cx="480" cy="12" r="3" fill="none" stroke="rgb(14 152 178 / 0.38)" stroke-width="1.5"/><circle cx="708" cy="12" r="3" fill="none" stroke="rgb(14 152 178 / 0.38)" stroke-width="1.5"/><circle cx="24" cy="12" r="4.5" fill="#0e98b2"/><circle cx="936" cy="12" r="4.5" fill="#0e98b2"/><rect class="flow" style="--d:747.8px" x="24" y="10.5" width="164.2" height="3" fill="url(#current)"/>
 </svg>

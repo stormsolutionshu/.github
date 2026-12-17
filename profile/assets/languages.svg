@@ -9,13 +9,15 @@
 .flow{animation:flow 4.5s linear infinite}
 .grow{transform-box:fill-box;transform-origin:left;animation:grow 900ms cubic-bezier(.2,.7,.2,1) backwards}
 .glow-frame{opacity:0;animation:glow-frame 3.2s ease-in-out infinite alternate}
+.rise{animation:rise 600ms cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes power-on{from{opacity:0;transform:scale(.94)}}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes glow-frame{from{opacity:0}to{opacity:.85}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes current{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
 @keyframes flow{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
-@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame{animation:none}.flow,.glow-frame{opacity:0}}
+@media (prefers-reduced-motion:reduce){.power,.glow,.pulse,.logo-pulses path,.flow,.grow,.glow-frame,.rise{animation:none}.flow,.glow-frame{opacity:0}}
 </style>
 <clipPath id="bar"><rect x="0" y="1" width="960" height="12" rx="4"/></clipPath><g clip-path="url(#bar)"><rect class="grow" style="animation-delay:0ms" x="0" y="1" width="564" height="12" fill="#338ced"/><rect class="grow" style="animation-delay:120ms" x="566" y="1" width="259.9" height="12" fill="#e76624"/><rect class="grow" style="animation-delay:240ms" x="827.9" y="1" width="43.8" height="12" fill="#00a888"/><rect class="grow" style="animation-delay:360ms" x="873.7" y="1" width="24.4" height="12" fill="#d28e05"/><rect class="grow" style="animation-delay:480ms" x="900" y="1" width="22.5" height="12" fill="#e24d8b"/><rect class="grow" style="animation-delay:600ms" x="924.5" y="1" width="33.5" height="12" fill="#5f7089"/></g>
 </svg>
