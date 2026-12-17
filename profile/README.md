@@ -17,12 +17,12 @@
 A snapshot of the code we write and run, 2026-12-17.
 
 <table><tr>
-<td align="center" valign="top" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><picture><img src="assets/icon-stat-projects.svg" width="56" height="56" alt=""></picture><h3>21</h3><sub>PROJECTS</sub></td>
-<td align="center" valign="top" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><picture><img src="assets/icon-stat-plugins.svg" width="56" height="56" alt=""></picture><h3>9</h3><sub>MINECRAFT PLUGINS</sub></td>
-<td align="center" valign="top" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><picture><img src="assets/icon-stat-webApps.svg" width="56" height="56" alt=""></picture><h3>6</h3><sub>WEB APPS</sub></td>
-<td align="center" valign="top" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><picture><img src="assets/icon-stat-bots.svg" width="56" height="56" alt=""></picture><h3>1</h3><sub>DISCORD BOTS</sub></td>
-<td align="center" valign="top" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><picture><img src="assets/icon-stat-development.svg" width="56" height="56" alt=""></picture><h3>12</h3><sub>LANGUAGES</sub></td>
-<td align="center" valign="top" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><picture><img src="assets/icon-stat-openSource.svg" width="56" height="56" alt=""></picture><h3>5</h3><sub>PUBLIC FORKS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>21</b><br><sub>PROJECTS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>9</b><br><sub>MINECRAFT PLUGINS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>6</b><br><sub>WEB APPS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>1</b><br><sub>DISCORD BOTS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>12</b><br><sub>LANGUAGES</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>5</b><br><sub>PUBLIC FORKS</sub></td>
 </tr></table>
 
 <picture><img src="assets/languages.svg" width="100%" alt=""></picture>
