@@ -17,12 +17,12 @@
 A snapshot of the code we write and run, 2026-12-17.
 
 <table><tr>
-<td align="center" width="16%"><h3>21</h3><sub>PROJECTS</sub></td>
-<td align="center" width="16%"><h3>9</h3><sub>MINECRAFT PLUGINS</sub></td>
-<td align="center" width="16%"><h3>6</h3><sub>WEB APPS</sub></td>
-<td align="center" width="16%"><h3>1</h3><sub>DISCORD BOTS</sub></td>
-<td align="center" width="16%"><h3>12</h3><sub>LANGUAGES</sub></td>
-<td align="center" width="16%"><h3>5</h3><sub>PUBLIC FORKS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><h3>21</h3><sub>PROJECTS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><h3>9</h3><sub>MINECRAFT PLUGINS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><h3>6</h3><sub>WEB APPS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><h3>1</h3><sub>DISCORD BOTS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><h3>12</h3><sub>LANGUAGES</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="100%" height="1" alt=""></picture><h3>5</h3><sub>PUBLIC FORKS</sub></td>
 </tr></table>
 
 <picture><img src="assets/languages.svg" width="100%" alt=""></picture>
