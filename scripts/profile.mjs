@@ -6,8 +6,8 @@
  * GitHub strips CSS, scripts and inline SVG from READMEs, so every word is real Markdown/HTML text
  * (selectable, with real links) and the site's look and motion live in images without words: the hero
  * chip with its circuit, small chips with pins for icons, traces with flowing current between sections
- * and the language bar. The one exception is the technology card (tech.svg), which shows the badges in one
- * image like the BlockStorm profile; its alt text names every technology. The logo comes from the landing page's own code (src/logo.mjs), the text from its
+ * and the language bar. The one exception is the technology card (tech-light.svg, tech-dark.svg), which
+ * shows the badges in one image like the BlockStorm profile; its alt text names every technology. The logo comes from the landing page's own code (src/logo.mjs), the text from its
  * translations and technologies; the colours, traces and icons below are copied from its site.css and
  * page.mjs: keep them in step when the site changes.
  *
@@ -317,7 +317,7 @@ const swatchArt = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="12
 // ------------------------------------------------------------------ README (real text)
 
 /**
- * Every technology as its official name and logo on a badge, shown on the technology card (tech.svg).
+ * Every technology as its official name and logo on a badge, shown on the technology card (techArt).
  * `logo` is a Simple Icons slug; `file` is the project's own logo in profile/logos/, where
  * Simple Icons has none or has another project under that name (its "pelican" is the static site generator).
  * Axum has no logo of its own and shows Tokio's, the project it belongs to; PacketEvents has none at all.
@@ -447,63 +447,65 @@ const techLabel = () =>
     .join('; ')}.`;
 
 /**
- * The technology card: every badge in one image, one row per group, like the BlockStorm profile's tech card,
- * in the site's design (a chamfered chip frame with mounting holes on the board pattern, the accent bar, and
- * rows rising in one after another). The badges are the committed files, embedded, so the card loads nothing.
- * Run after writeBadges().
+ * GitHub's own colours for README text and tables (Primer's fgColor-default, borderColor-default and
+ * bgColor-muted, read from github.com's light and dark stylesheets on 2026-12-17), so the technology card
+ * looks like the tables around it in either theme.
  */
-function techArt() {
-  const PAD = 28;
-  const LABEL_W = 236;
-  const TOP = 60;
-  const BADGE_H = 20;
-  const ROW_GAP = 8;
+const GH = {
+  light: { fg: '#1f2328', border: '#d1d9e0', stripe: '#f6f8fa' },
+  dark: { fg: '#f0f6fc', border: '#3d444d', stripe: '#151b23' },
+};
+
+/**
+ * The technology card: every badge in one image, one row per group, like the BlockStorm profile's tech card.
+ * It is drawn as a GitHub table (transparent, bordered, every second row striped, the group label in bold
+ * capitals) in GitHub's colours for `theme`, so it blends in with the profile's other tables; the README
+ * shows the light or dark card to match the reader's theme. The rows rise in one after another. The badges
+ * are the committed files, embedded, so the card loads nothing. Run after writeBadges().
+ */
+function techArt(theme) {
+  const c = GH[theme];
+  const PAD = 14;
+  const LABEL_W = 230;
+  const BADGE_H = 24;
+  const SCALE = BADGE_H / 20;
+  const CELL_Y = 9;
+  const ROW_GAP = 6;
   const GAP = 6;
   const right = WIDTH - PAD;
-  const badgesX = PAD + LABEL_W;
-  let y = TOP;
-  let count = 0;
+  const badgesX = LABEL_W + PAD;
+  let y = 0.5;
   const rows = techGroups().map(([label, items], i) => {
     let x = badgesX;
-    let line = y + 12;
+    let line = y + CELL_Y;
     let images = '';
     for (const item of items) {
       const svg = readFileSync(join(ASSETS, 'badges', badgeFile(item)), 'utf8');
-      const w = Number(/^<svg[^>]*?\swidth="([0-9.]+)"/.exec(svg)?.[1]);
+      const w = Number(/^<svg[^>]*?\swidth="([0-9.]+)"/.exec(svg)?.[1]) * SCALE;
       if (!w) throw new Error(`badge for ${item} has no width`);
       if (x + w > right && x > badgesX) {
         x = badgesX;
         line += BADGE_H + ROW_GAP;
       }
-      images += `<image x="${n(x)}" y="${n(line)}" width="${w}" height="${BADGE_H}" href="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"><title>${esc(item)}</title></image>`;
+      images += `<image x="${n(x)}" y="${n(line)}" width="${n(w)}" height="${BADGE_H}" href="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"><title>${esc(item)}</title></image>`;
       x += w + GAP;
-      count += 1;
     }
+    const h = line + BADGE_H + CELL_Y - y;
+    const stripe = i % 2 === 1 ? `<rect x="0.5" y="${n(y)}" width="${WIDTH - 1}" height="${n(h)}" fill="${c.stripe}"/>` : '';
     const row =
-      `<g class="rise" style="animation-delay:${200 + i * 90}ms">` +
-      `<path d="M${PAD} ${n(y)}H${right}" stroke="${C.border}"/>` +
-      `<text x="${PAD}" y="${n(y + 26)}" font-size="11" font-weight="600" letter-spacing=".6" fill="${C.muted}">${esc(label.toUpperCase())}</text>` +
+      `<g class="rise" style="animation-delay:${150 + i * 90}ms">${stripe}` +
+      `<text x="${PAD}" y="${n(y + h / 2 + 4)}" font-size="12" font-weight="700" fill="${c.fg}">${esc(label.toUpperCase())}</text>` +
       `${images}</g>`;
-    y = line + BADGE_H + 12;
-    return row;
+    const top = y;
+    y += h;
+    return { row, top };
   });
-  const H = y + 16;
-  const frame = chamfer(0.5, 0.5, WIDTH - 1, H - 1, 16);
-  const holes = [
-    [12, 12],
-    [WIDTH - 12, 12],
-    [12, H - 12],
-    [WIDTH - 12, H - 12],
-  ]
-    .map(([cx, cy]) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="3.5" fill="none" stroke="${C.hole}" stroke-width="1.5"/>`)
-    .join('');
-  const body =
-    `<path d="${frame}" fill="${C.surface}"/><path d="${frame}" fill="url(#tile)"/><path d="${frame}" fill="none" stroke="${C.border}"/>${holes}` +
-    `<rect class="grow" x="${PAD}" y="0.5" width="48" height="3" rx="1.5" fill="${C.accent}"/>` +
-    `<g font-family="${FONT}">` +
-    `<g class="rise"><text x="${PAD}" y="38" font-size="16" font-weight="600" fill="${C.text}">Technologies</text>` +
-    `<text x="${right}" y="38" font-size="12" text-anchor="end" fill="${C.muted}">${count} technologies</text></g>` +
-    `${rows.join('')}</g>`;
+  const H = y + 0.5;
+  const lines =
+    `<g fill="none" stroke="${c.border}" shape-rendering="crispEdges">` +
+    `<rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${n(H - 1)}"/>` +
+    `<path d="M${LABEL_W + 0.5} 0.5V${n(H - 0.5)}${rows.slice(1).map((r) => `M0.5 ${n(r.top)}H${WIDTH - 0.5}`).join('')}"/></g>`;
+  const body = `<g font-family="${FONT}">${rows.map((r) => r.row).join('')}</g>${lines}`;
   return art(WIDTH, H, body, techLabel());
 }
 
@@ -628,7 +630,7 @@ function readme(data) {
     '',
     T.technologies.intro,
     '',
-    still(`<img src="assets/tech.svg" width="100%" alt="${esc(techLabel())}">`),
+    `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tech-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/tech-light.svg"><img src="assets/tech-light.svg" width="100%" alt="${esc(techLabel())}"></picture>`,
     '',
     divider,
     '',
@@ -662,7 +664,7 @@ const files = {
 };
 for (const [name, svg] of Object.entries(files)) writeFileSync(join(ASSETS, name), svg);
 await writeBadges();
-writeFileSync(join(ASSETS, 'tech.svg'), techArt());
+for (const theme of Object.keys(GH)) writeFileSync(join(ASSETS, `tech-${theme}.svg`), techArt(theme));
 writeFileSync(join(ASSETS, 'stats.json'), `${JSON.stringify({ ...data, languages: data.languages.map(({ colour, ...s }) => s) }, null, 2)}\n`);
 writeFileSync(README, readme(data));
 console.log(`wrote README.md, ${Object.keys(files).length} images and ${Object.keys(TECH).length} badges; ${data.projects} projects`);
