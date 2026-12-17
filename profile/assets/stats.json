@@ -57,8 +57,5 @@
     }
   ],
   "language_count": 12,
-  "without_code": [
-    "blockstormhu/web-atlas",
-    "stormsolutionshu/web-stormsolutions"
-  ]
+  "without_code": 2
 }

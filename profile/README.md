@@ -11,7 +11,7 @@ tools, and we run the infrastructure behind them ourselves.
 
 [![BlockStorm on GitHub](https://img.shields.io/badge/BlockStorm-BlockStormHU-19e3f2?style=flat-square&logo=github&logoColor=white&labelColor=0d1626)](https://github.com/BlockStormHU)
 [![blockstorm.hu](https://img.shields.io/badge/web-blockstorm.hu-19e3f2?style=flat-square&labelColor=0d1626)](https://blockstorm.hu)
-![Security](https://img.shields.io/badge/security-2FA%20%C2%B7%20pinned%20actions%20%C2%B7%20Dependabot-19e3f2?style=flat-square&labelColor=0d1626)
+![Security](https://img.shields.io/badge/security-pinned%20actions%20%C2%B7%20Dependabot-19e3f2?style=flat-square&labelColor=0d1626)
 
 </div>
 
@@ -22,7 +22,7 @@ tools, and we run the infrastructure behind them ourselves.
 <!-- stats:start (written by scripts/profile-stats.py) -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
-  <img src="assets/stats-light.svg" width="100%" alt="StormSolutions by the numbers: 21 projects, including 9 Minecraft plugins, 6 web apps, 4 panel extensions, written in 12 languages, plus 5 open-source forks. First-party code by language: Java 60.0%, TypeScript 27.7%, Python 4.3%, CSS 2.2%, JavaScript 2.1%, Other 3.7%.">
+  <img src="assets/stats-light.svg" width="100%" alt="StormSolutions by the numbers: 21 projects, including 9 Minecraft plugins, 6 web apps, 4 panel extensions, written in 12 languages, plus 5 public forks. First-party code by language: Java 60.0%, TypeScript 27.7%, Python 4.3%, CSS 2.2%, JavaScript 2.1%, Other 3.7%.">
 </picture>
 
 <details>

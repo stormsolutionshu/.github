@@ -94,7 +94,8 @@ def collect() -> dict:
         "forks": sorted(forks),
         "languages": shares,
         "language_count": len(languages),
-        "without_code": sorted(without_code),
+        # Only the count: the names of private repositories stay out of this public repository.
+        "without_code": len(without_code),
     }
 
 
@@ -151,10 +152,10 @@ def render(stats: dict, theme: dict) -> str:
         parts.append(f'<text x="{lx + 16}" y="{ly}" font-family="{font}" font-size="13" fill="{theme["text"]}">{escape(share["name"])} <tspan fill="{theme["muted"]}">{share["percent"]:.1f}%</tspan></text>')
         lx += 16 + 7.4 * len(label) + 26
 
-    note = (f'GitHub language bytes of {stats["projects"] - len(stats["without_code"])} first-party repositories '
+    note = (f'GitHub language bytes of {stats["projects"] - stats["without_code"]} first-party repositories '
             "(forks and archived ones excluded)")
     if stats["without_code"]:
-        note += f'; {len(stats["without_code"])} with no language data on their default branch yet are not counted'
+        note += f'; {stats["without_code"]} with no language data on their default branch yet are not counted'
     note += "."
     parts.append(f'<text x="{pad}" y="{height - pad + 6}" font-family="{font}" font-size="11" fill="{theme["muted"]}">{escape(note)}</text>')
 
@@ -174,7 +175,7 @@ def readme_block(stats: dict) -> str:
     shares = ", ".join(f'{s["name"]} {s["percent"]:.1f}%' for s in stats["languages"])
     alt = (f'StormSolutions by the numbers: {stats["projects"]} projects, including '
            + ", ".join(f"{v} {k if k.startswith('Minecraft') else k.lower()}" for k, v in kinds)
-           + f', written in {stats["language_count"]} languages, plus {len(stats["forks"])} open-source forks. '
+           + f', written in {stats["language_count"]} languages, plus {len(stats["forks"])} public forks. '
            f"First-party code by language: {shares}.")
     rows = []
     for share in stats["languages"]:
