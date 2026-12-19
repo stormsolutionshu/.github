@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-17",
-  "projects": 21,
+  "date": "2026-12-19",
+  "projects": 22,
   "kinds": [
     {
       "name": "Minecraft plugins",
-      "projects": 9
+      "projects": 10
     },
     {
       "name": "Web apps",
@@ -19,32 +19,32 @@
   "languages": [
     {
       "name": "Java",
-      "percent": 59.1,
+      "percent": 67,
       "includes": []
     },
     {
       "name": "TypeScript",
-      "percent": 27.2,
+      "percent": 21.9,
       "includes": []
     },
     {
       "name": "Python",
-      "percent": 4.8,
+      "percent": 3.8,
       "includes": []
     },
     {
       "name": "JavaScript",
-      "percent": 2.7,
+      "percent": 2.2,
       "includes": []
     },
     {
       "name": "CSS",
-      "percent": 2.5,
+      "percent": 2.1,
       "includes": []
     },
     {
       "name": "Other",
-      "percent": 3.7,
+      "percent": 3,
       "includes": [
         "Shell",
         "Jinja",
