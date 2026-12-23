@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-19",
-  "projects": 22,
+  "date": "2026-12-23",
+  "projects": 23,
   "kinds": [
     {
       "name": "Minecraft plugins",
@@ -8,43 +8,43 @@
     },
     {
       "name": "Web apps",
-      "projects": 6
+      "projects": 7
     },
     {
       "name": "Bots",
       "projects": 1
     }
   ],
-  "public_forks": 5,
+  "public_forks": 4,
   "languages": [
     {
       "name": "Java",
-      "percent": 67,
+      "percent": 57.1,
       "includes": []
     },
     {
       "name": "TypeScript",
-      "percent": 21.9,
+      "percent": 32.7,
       "includes": []
     },
     {
       "name": "Python",
-      "percent": 3.8,
-      "includes": []
-    },
-    {
-      "name": "JavaScript",
-      "percent": 2.2,
+      "percent": 3.1,
       "includes": []
     },
     {
       "name": "CSS",
-      "percent": 2.1,
+      "percent": 2.5,
+      "includes": []
+    },
+    {
+      "name": "JavaScript",
+      "percent": 1.9,
       "includes": []
     },
     {
       "name": "Other",
-      "percent": 3,
+      "percent": 2.7,
       "includes": [
         "Shell",
         "Jinja",
@@ -57,7 +57,7 @@
     }
   ],
   "language_count": 12,
-  "without_code": 1,
+  "without_code": 0,
   "tech": [
     {
       "category": "Languages",
