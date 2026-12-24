@@ -14,11 +14,11 @@
 
 ## By the numbers
 
-A snapshot of the code we write and run, 2026-12-23.
+A snapshot of the code we write and run, 2026-12-24.
 
 <table><tr>
-<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>23</b><br><sub>PROJECTS</sub></td>
-<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>10</b><br><sub>MINECRAFT PLUGINS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>25</b><br><sub>PROJECTS</sub></td>
+<td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>11</b><br><sub>MINECRAFT PLUGINS</sub></td>
 <td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>7</b><br><sub>WEB APPS</sub></td>
 <td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>1</b><br><sub>BOTS</sub></td>
 <td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>12</b><br><sub>LANGUAGES</sub></td>
@@ -27,9 +27,9 @@ A snapshot of the code we write and run, 2026-12-23.
 
 <picture><img src="assets/languages.svg" width="100%" alt=""></picture>
 
-<picture><img src="assets/swatch-0.svg" width="12" height="12" alt=""></picture> Java <b>57.1%</b> &nbsp; <picture><img src="assets/swatch-1.svg" width="12" height="12" alt=""></picture> TypeScript <b>32.7%</b> &nbsp; <picture><img src="assets/swatch-2.svg" width="12" height="12" alt=""></picture> Python <b>3.1%</b> &nbsp; <picture><img src="assets/swatch-3.svg" width="12" height="12" alt=""></picture> CSS <b>2.5%</b> &nbsp; <picture><img src="assets/swatch-4.svg" width="12" height="12" alt=""></picture> JavaScript <b>1.9%</b> &nbsp; <picture><img src="assets/swatch-5.svg" width="12" height="12" alt=""></picture> Other (Shell, Jinja, Rust, HTML, Dockerfile, Kotlin, PLpgSQL) <b>2.7%</b>
+<picture><img src="assets/swatch-0.svg" width="12" height="12" alt=""></picture> Java <b>52.3%</b> &nbsp; <picture><img src="assets/swatch-1.svg" width="12" height="12" alt=""></picture> TypeScript <b>34.1%</b> &nbsp; <picture><img src="assets/swatch-2.svg" width="12" height="12" alt=""></picture> Python <b>3.3%</b> &nbsp; <picture><img src="assets/swatch-3.svg" width="12" height="12" alt=""></picture> JavaScript <b>3.0%</b> &nbsp; <picture><img src="assets/swatch-4.svg" width="12" height="12" alt=""></picture> CSS <b>2.7%</b> &nbsp; <picture><img src="assets/swatch-5.svg" width="12" height="12" alt=""></picture> Other (Rust, Shell, Jinja, HTML, Dockerfile, Kotlin, PLpgSQL) <b>4.7%</b>
 
-<sub>Language bytes from GitHub across 23 first-party repositories in this organization and in <a href="https://github.com/blockstormhu">BlockStorm</a>, forks and archives excluded.</sub>
+<sub>Language bytes from GitHub across 24 first-party repositories in this organization and in <a href="https://github.com/blockstormhu">BlockStorm</a>, forks and archives excluded (1 more has no language data yet).</sub>
 
 <picture><img src="assets/divider.svg" width="100%" alt=""></picture>
 
