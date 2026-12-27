@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "projects": 29,
   "kinds": [
     {
@@ -19,12 +19,12 @@
   "languages": [
     {
       "name": "Java",
-      "percent": 60.9,
+      "percent": 61.6,
       "includes": []
     },
     {
       "name": "TypeScript",
-      "percent": 28.5,
+      "percent": 28,
       "includes": []
     },
     {
@@ -34,7 +34,7 @@
     },
     {
       "name": "JavaScript",
-      "percent": 2.5,
+      "percent": 2.4,
       "includes": []
     },
     {
