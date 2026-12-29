@@ -14,7 +14,7 @@
 
 ## By the numbers
 
-A snapshot of the code we write and run, 2026-12-28.
+A snapshot of the code we write and run, 2026-12-29.
 
 <table><tr>
 <td align="center" width="16%"><picture><img src="assets/spacer.svg" width="90%" height="1" alt="" align="left"></picture><b>30</b><br><sub>PROJECTS</sub></td>
@@ -27,7 +27,7 @@ A snapshot of the code we write and run, 2026-12-28.
 
 <picture><img src="assets/languages.svg" width="100%" alt=""></picture>
 
-<picture><img src="assets/swatch-0.svg" width="12" height="12" alt=""></picture> Java <b>61.8%</b> &nbsp; <picture><img src="assets/swatch-1.svg" width="12" height="12" alt=""></picture> TypeScript <b>27.8%</b> &nbsp; <picture><img src="assets/swatch-2.svg" width="12" height="12" alt=""></picture> Python <b>2.6%</b> &nbsp; <picture><img src="assets/swatch-3.svg" width="12" height="12" alt=""></picture> JavaScript <b>2.4%</b> &nbsp; <picture><img src="assets/swatch-4.svg" width="12" height="12" alt=""></picture> CSS <b>2.1%</b> &nbsp; <picture><img src="assets/swatch-5.svg" width="12" height="12" alt=""></picture> Other (Rust, Shell, Jinja, HTML, Dockerfile, Kotlin, PLpgSQL) <b>3.3%</b>
+<picture><img src="assets/swatch-0.svg" width="12" height="12" alt=""></picture> Java <b>62.5%</b> &nbsp; <picture><img src="assets/swatch-1.svg" width="12" height="12" alt=""></picture> TypeScript <b>27.3%</b> &nbsp; <picture><img src="assets/swatch-2.svg" width="12" height="12" alt=""></picture> Python <b>2.6%</b> &nbsp; <picture><img src="assets/swatch-3.svg" width="12" height="12" alt=""></picture> JavaScript <b>2.4%</b> &nbsp; <picture><img src="assets/swatch-4.svg" width="12" height="12" alt=""></picture> CSS <b>2.0%</b> &nbsp; <picture><img src="assets/swatch-5.svg" width="12" height="12" alt=""></picture> Other (Rust, Shell, Jinja, HTML, Dockerfile, Kotlin, PLpgSQL) <b>3.2%</b>
 
 <sub>Language bytes from GitHub across 29 first-party repositories in this organization and in <a href="https://github.com/blockstormhu">BlockStorm</a>, forks and archives excluded (1 more has no language data yet).</sub>
 
